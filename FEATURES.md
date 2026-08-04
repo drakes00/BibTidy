@@ -139,7 +139,7 @@ its own before starting the next.
 - **Exit criteria**: loads a real-world `.bib` file, validates it, and rewrites it in
   canonical form with zero unintended diff on a second save (idempotent write).
 
-### M1 — Library operations
+### M1 — Library operations ✅
 - Key generation (`[auth][year]` + `a`/`b`/`c` disambiguation).
 - Sorting exposed as a standalone operation (in addition to the writer's built-in
   ordering).
@@ -183,7 +183,7 @@ its own before starting the next.
 
 ---
 
-*Last updated: initial implementation.*
+*Last updated: M1 — library operations.*
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -193,12 +193,12 @@ its own before starting the next.
 | **Validation** — BibLaTeX-style required fields per entry type | ✅ Done | `bibtidy/core/validation.py`, `bibtidy/core/entry_types.py` |
 | **Test suite** — pytest + coverage | ✅ Done | `tests/` |
 | **CI** — GitHub Actions lint/type-check/tests | ✅ Done | `.github/workflows/` |
-| **Key generation** — `[auth][year]` + disambiguation | 🔲 Todo | M1 |
-| **Sorting** — standalone operation | 🔲 Todo | M1 |
-| **Search** — metadata query syntax | 🔲 Todo | M1 |
-| **Tags & collections** — custom fields, group-by | 🔲 Todo | M1 |
-| **Merge** — combine multiple `.bib` files | 🔲 Todo | M1 |
-| **Dedup** — DOI + fuzzy title matching | 🔲 Todo | M3 (algorithm TBD) |
+| **Key generation** — `[auth][year]` + disambiguation | ✅ Done | `bibtidy/core/keygen.py` |
+| **Sorting** — standalone operation | ✅ Done | `bibtidy/core/sorting.py` |
+| **Search** — metadata query syntax | ✅ Done | `bibtidy/core/search.py` |
+| **Tags & collections** — custom fields, group-by | ✅ Done | `bibtidy/core/tags.py` |
+| **Merge** — combine multiple `.bib` files | ✅ Done | `bibtidy/core/merge.py` (overlap flagging is a pre-M3 stub) |
+| **Dedup** — DOI + fuzzy title matching | 🔲 Todo | M3 (algorithm TBD; `flagOverlaps` is a placeholder) |
 | **CLI** — Typer app | 🔲 Todo | M2 |
 | **GUI** — Flet app | 🔲 Todo | M4 |
 | **Packaging** — PyPI release, single-binary | 🔲 Todo | M5 |

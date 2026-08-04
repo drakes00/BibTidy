@@ -89,6 +89,26 @@ class TestMatches:
         terms = parseQuery("tag:reading")
         assert matches(e, terms)
 
+    def test_type_alias_match(self) -> None:
+        e = Entry("article", "x", {})
+        terms = parseQuery("type:article")
+        assert matches(e, terms)
+
+    def test_type_alias_no_match(self) -> None:
+        e = Entry("book", "x", {})
+        terms = parseQuery("type:article")
+        assert not matches(e, terms)
+
+    def test_key_alias_match(self) -> None:
+        e = Entry("article", "Smith2020", {})
+        terms = parseQuery("key:smith")
+        assert matches(e, terms)
+
+    def test_key_alias_no_match(self) -> None:
+        e = Entry("article", "Doe2020", {})
+        terms = parseQuery("key:smith")
+        assert not matches(e, terms)
+
     def test_no_match(self) -> None:
         e = Entry("article", "x", {"author": "John Smith"})
         terms = parseQuery("year:2020")
