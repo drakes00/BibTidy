@@ -7,7 +7,9 @@ makes the parse/write round-trip trustworthy.
 
 Scope (v1): standard ``@type{key, field = value, ...}`` entries with brace- or
 quote-delimited values, nested braces, backslash escapes and bare (numeric or
-macro-token) values. ``@string`` / ``@preamble`` / ``@comment`` blocks are
+macro-token) values. A ``%`` outside a delimited value starts a comment running
+to the end of the line (as biber, JabRef and hayagriva treat it); inside a value
+it is ordinary text. ``@string`` / ``@preamble`` / ``@comment`` blocks are
 skipped, not expanded; ``crossref`` / ``xdata`` inheritance is not resolved.
 Input is assumed UTF-8; values are kept as-is apart from whitespace being
 collapsed to single spaces (a stable fixed point for idempotent rewriting).
@@ -27,6 +29,10 @@ _SKIPPED_BLOCKS = frozenset({"string", "preamble", "comment"})
 
 _WHITESPACE_RUN = re.compile(r"\s+")
 
+# A `%` comment runs to the end of its line. Used to clean the odd comment that
+# sits between a field name and its `=`.
+_COMMENT_RUN = re.compile(r"%[^\n]*")
+
 
 def _normaliseValue(raw: str) -> str:
     """Collapse whitespace runs to single spaces and strip the ends."""
@@ -45,6 +51,24 @@ class _Scanner:
         """Advance the cursor past any run of whitespace."""
         while self.i < self.n and self.text[self.i].isspace():
             self.i += 1
+
+    def skipToLineEnd(self) -> None:
+        """Advance the cursor past the rest of the current line."""
+        newline = self.text.find("\n", self.i)
+        self.i = self.n if newline == -1 else newline + 1
+
+    def skipWhitespaceAndComments(self) -> None:
+        """Advance past any mix of whitespace and ``%`` comment lines.
+
+        Used everywhere the parser stands *between* tokens; inside a delimited
+        value a ``%`` is ordinary text and is never treated as a comment.
+        """
+        while True:
+            self.skipWhitespace()
+            if self.i < self.n and self.text[self.i] == "%":
+                self.skipToLineEnd()
+                continue
+            return
 
     def readDelimited(self, close: str) -> str:
         """Read a ``{...}`` or ``"..."`` value; ``self.i`` sits just past the open.
@@ -82,18 +106,34 @@ class _Scanner:
         return self.text[start:self.i]
 
     def readBare(self) -> str:
-        """Read an unquoted value (number or macro token) up to ``,`` or ``}``."""
+        """Read an unquoted value (number or macro token) up to ``,``, ``}`` or ``%``.
+
+        A bare value is a number or a macro token, so a ``%`` after it can only
+        start a trailing comment.
+        """
         start = self.i
-        while self.i < self.n and self.text[self.i] not in ",}":
+        while self.i < self.n and self.text[self.i] not in ",}%":
             self.i += 1
         return self.text[start:self.i]
+
+    def findNextEntry(self) -> int:
+        """Return the position of the next ``@`` outside a comment, or ``-1``."""
+        while self.i < self.n:
+            char = self.text[self.i]
+            if char == "%":
+                self.skipToLineEnd()
+                continue
+            if char == "@":
+                return self.i
+            self.i += 1
+        return -1
 
 
 def _parseEntryBody(scanner: _Scanner, entry: Entry) -> None:
     """Parse ``field = value`` pairs until the entry's closing brace."""
     text = scanner.text
     while scanner.i < scanner.n:
-        scanner.skipWhitespace()
+        scanner.skipWhitespaceAndComments()
         if scanner.i >= scanner.n:
             break
         char = text[scanner.i]
@@ -111,9 +151,9 @@ def _parseEntryBody(scanner: _Scanner, entry: Entry) -> None:
         if eqPos == -1 or (end != -1 and end < eqPos):
             scanner.i = end + 1 if end != -1 else scanner.n
             return
-        name = text[scanner.i:eqPos].strip()
+        name = _COMMENT_RUN.sub("", text[scanner.i:eqPos]).strip()
         scanner.i = eqPos + 1
-        scanner.skipWhitespace()
+        scanner.skipWhitespaceAndComments()
 
         if scanner.i >= scanner.n:
             break
@@ -137,7 +177,7 @@ def parseString(text: str) -> Library:
     library = Library()
 
     while True:
-        atPos = text.find("@", scanner.i)
+        atPos = scanner.findNextEntry()
         if atPos == -1:
             break
         scanner.i = atPos + 1
@@ -161,7 +201,7 @@ def parseString(text: str) -> Library:
 
         # Citation key: everything up to the first ',' (or the brace for a
         # field-less entry).
-        scanner.skipWhitespace()
+        scanner.skipWhitespaceAndComments()
         keyStart = scanner.i
         while scanner.i < scanner.n and text[scanner.i] not in ",} \t\r\n":
             scanner.i += 1
@@ -171,7 +211,7 @@ def parseString(text: str) -> Library:
 
         entry = Entry(entryType, key)
 
-        scanner.skipWhitespace()
+        scanner.skipWhitespaceAndComments()
         if scanner.i < scanner.n and text[scanner.i] == ",":
             scanner.i += 1
             _parseEntryBody(scanner, entry)

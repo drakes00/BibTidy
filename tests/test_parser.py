@@ -137,6 +137,73 @@ def test_type_with_no_brace() -> None:
     assert lib.keys() == ["k"]
 
 
+def test_comment_after_citation_key() -> None:
+    # A '%' comment on the entry header line must not be read as a field.
+    lib = parseString(
+        "@article{batina2011mutual, %%mutual info vs pearson\n"
+        "  title = {Mutual information analysis},\n"
+        "  year = {2011}\n"
+        "}"
+    )
+    entry = lib.require("batina2011mutual")
+    assert entry.fields == {"title": "Mutual information analysis", "year": "2011"}
+
+
+def test_comment_on_its_own_line_inside_entry() -> None:
+    lib = parseString(
+        "@article{k,\n"
+        "  title = {A Paper},\n"
+        "  % TODO: check the page range\n"
+        "  pages = {1--10}\n"
+        "}"
+    )
+    assert lib.require("k").fields == {"title": "A Paper", "pages": "1--10"}
+
+
+def test_comment_after_field_value() -> None:
+    lib = parseString("@article{k,\n  title = {A Paper},   % checked\n  year = {2021}\n}")
+    assert lib.require("k").fields == {"title": "A Paper", "year": "2021"}
+
+
+def test_comment_after_bare_value() -> None:
+    lib = parseString("@article{k,\n  volume = 10, % second series\n  year = 2021\n}")
+    assert lib.require("k").fields == {"volume": "10", "year": "2021"}
+
+
+def test_commented_out_entry_is_ignored() -> None:
+    lib = parseString(
+        "% @article{obsolete1999,\n"
+        "%   title = {Superseded},\n"
+        "% }\n"
+        "@article{current2022, title = {Current}}"
+    )
+    assert lib.keys() == ["current2022"]
+
+
+def test_percent_inside_value_is_literal() -> None:
+    # Only a '%' outside a delimited value starts a comment.
+    lib = parseString('@article{k, title = {Reached 95% of the corpus}, note = "50% off"}')
+    entry = lib.require("k")
+    assert entry.get("title") == "Reached 95% of the corpus"
+    assert entry.get("note") == "50% off"
+
+
+def test_comment_between_field_name_and_equals() -> None:
+    lib = parseString("@article{k,\n  title % which one\n  = {A Paper}\n}")
+    assert lib.require("k").fields == {"title": "A Paper"}
+
+
+def test_trailing_comment_without_newline() -> None:
+    # A comment closing the file with no final newline must not loop or crash.
+    lib = parseString("@article{k, year = {2020}} % end of file")
+    assert lib.keys() == ["k"]
+
+
+def test_comment_before_citation_key() -> None:
+    lib = parseString("@article{ % the key follows\n  k, year = {2020}}")
+    assert lib.keys() == ["k"]
+
+
 def test_fixtures_parse(fixture_bib) -> None:
     from bibtidy import parseFile
 
