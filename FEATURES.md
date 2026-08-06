@@ -148,12 +148,19 @@ its own before starting the next.
 - Merge: combine multiple `Library` instances into one, surfacing key collisions and
   a (stub) dedup hook to flag likely overlaps.
 
-### M2 — CLI
-- Typer app wrapping M0/M1 operations, e.g. `bibtidy validate`, `bibtidy fmt`,
-  `bibtidy sort`, `bibtidy search`, `bibtidy merge`, `bibtidy keygen`, `bibtidy tag`,
-  `bibtidy group`.
-- Scriptable: correct exit codes, stdin/stdout piping where it makes sense.
+### M2 — CLI ✅
+- Typer app wrapping M0/M1 operations: `bibtidy validate`, `bibtidy fmt`,
+  `bibtidy sort`, `bibtidy search`, `bibtidy merge`, `bibtidy keygen`.
+- Scriptable: stdout carries data (BibTeX or JSON) and stderr carries commentary, so
+  commands compose in a pipeline; `-`/omitted path reads stdin. Exit codes are 0
+  success, 1 findings, 2 usage error, 3 runtime error.
+- Output is never written to a file without an explicit `-i`/`--in-place` or
+  `-o`/`--output`.
 - `CliRunner`-based tests for every command.
+- **Deferred to a follow-up**: `bibtidy tag` and `bibtidy group`. The core tag/group
+  helpers act on a single `Entry`, so the CLI has to own entry selection (by key vs.
+  by query, and whether a mutation applies to a filtered subset) — that deserves its
+  own design pass rather than being tacked on here.
 
 ### M3 — Dedup
 - Dedicated design session for the DOI + fuzzy-title matching algorithm (see Open
@@ -183,7 +190,7 @@ its own before starting the next.
 
 ---
 
-*Last updated: M1 — library operations.*
+*Last updated: M2 — CLI.*
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -198,7 +205,8 @@ its own before starting the next.
 | **Search** — metadata query syntax | ✅ Done | `bibtidy/core/search.py` |
 | **Tags & collections** — custom fields, group-by | ✅ Done | `bibtidy/core/tags.py` |
 | **Merge** — combine multiple `.bib` files | ✅ Done | `bibtidy/core/merge.py` (overlap flagging is a pre-M3 stub) |
+| **CLI** — Typer app (`validate`, `fmt`, `sort`, `search`, `merge`, `keygen`) | ✅ Done | `bibtidy/cli/` |
 | **Dedup** — DOI + fuzzy title matching | 🔲 Todo | M3 (algorithm TBD; `flagOverlaps` is a placeholder) |
-| **CLI** — Typer app | 🔲 Todo | M2 |
+| **CLI** — `tag` / `group` commands | 🔲 Todo | Deferred from M2; needs an entry-selection design |
 | **GUI** — Flet app | 🔲 Todo | M4 |
 | **Packaging** — PyPI release, single-binary | 🔲 Todo | M5 |

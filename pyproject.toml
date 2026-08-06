@@ -9,6 +9,10 @@ packages = [{ include = "bibtidy" }]
 
 [tool.poetry.dependencies]
 python = "^3.14"
+typer = "^0.15"
+
+[tool.poetry.scripts]
+bibtidy = "bibtidy.cli:main"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"

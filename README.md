@@ -11,12 +11,41 @@ See [`FEATURES.md`](FEATURES.md) for the full specification and roadmap.
 
 ## Status
 
-**M1 — Library operations.** On top of the M0 core (parse, data model, canonical
-idempotent write, BibLaTeX-style required-field validation), the library now offers
-citation-key generation, sorting, metadata search, tags & collections, and merge.
+**M2 — CLI.** On top of the M0 core (parse, data model, canonical idempotent write,
+BibLaTeX-style required-field validation) and the M1 library operations (key
+generation, sorting, metadata search, tags & collections, merge), bibtidy now ships a
+`bibtidy` command.
 
-The CLI (M2), dedup (M3), and GUI (M4) are not implemented yet — bibtidy is currently
-a Python library only.
+Dedup (M3) and the GUI (M4) are not implemented yet. Tag and collection management is
+available in the Python API but does not have CLI commands yet.
+
+## Command line
+
+```sh
+bibtidy validate refs.bib          # exits 1 if any entry is missing required fields
+bibtidy fmt -i refs.bib            # rewrite in canonical form
+bibtidy fmt --check refs.bib       # exits 1 if it is not already canonical
+bibtidy sort --by year refs.bib    # write in an explicit order
+bibtidy search 'author:smith year:2020 tag:reading-list' refs.bib
+bibtidy merge a.bib b.bib -o all.bib
+bibtidy keygen -i refs.bib         # assign [auth][year] keys
+```
+
+Every command reads a file, or stdin when the path is omitted or `-`. Commands that
+produce a library write BibTeX to stdout unless given `-i`/`--in-place` or
+`-o`/`--output`, so nothing is ever overwritten by accident and everything pipes:
+
+```sh
+cat refs.bib | bibtidy sort --by year - | bibtidy keygen - > sorted.bib
+```
+
+Reports go to stdout for `validate` and `search`, and to stderr for `merge` and
+`keygen` so that stdout stays pure BibTeX. `--json` gives machine-readable output.
+
+Exit codes: `0` success, `1` findings (validation issues, no search matches,
+`--check` would reformat), `2` usage error, `3` runtime error.
+
+## Python API
 
 ```python
 import bibtidy
@@ -27,7 +56,7 @@ for issue in bibtidy.validate(library):
 bibtidy.writeFile(library, "refs.bib")   # canonical, deterministic, idempotent
 ```
 
-### Library operations
+#### Library operations
 
 ```python
 bibtidy.assignKeys(library)                  # Smith2020, Smith2020a, ...
