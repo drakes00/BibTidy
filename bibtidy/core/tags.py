@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from .model import Entry, Library
 
 TAGS_FIELD = "bibtidytags"
-GROUPS_FIELD = "bibtidygroups"
+COLLECTIONS_FIELD = "bibtidycollections"
 
 
 def _get(entry: Entry, field: str) -> list[str]:
@@ -46,25 +46,25 @@ def removeTag(entry: Entry, tag: str) -> None:
     setTags(entry, [t for t in getTags(entry) if t != tag])
 
 
-def getGroups(entry: Entry) -> list[str]:
-    """Return the list of ``bibtidygroups`` on an entry, in file order."""
-    return _get(entry, GROUPS_FIELD)
+def getCollections(entry: Entry) -> list[str]:
+    """Return the list of ``bibtidycollections`` on an entry, in file order."""
+    return _get(entry, COLLECTIONS_FIELD)
 
 
-def setGroups(entry: Entry, groups: Iterable[str]) -> None:
-    """Replace the ``bibtidygroups`` field, with the same canonicalisation as
+def setCollections(entry: Entry, collections: Iterable[str]) -> None:
+    """Replace the ``bibtidycollections`` field, with the same canonicalisation as
     :func:`setTags`."""
-    _set(entry, GROUPS_FIELD, groups)
+    _set(entry, COLLECTIONS_FIELD, collections)
 
 
-def addGroup(entry: Entry, group: str) -> None:
-    """Append ``group`` to the entry's group list (silently ignores duplicates)."""
-    setGroups(entry, [*getGroups(entry), group])
+def addCollection(entry: Entry, collection: str) -> None:
+    """Append ``collection`` to the entry's collections (silently ignores duplicates)."""
+    setCollections(entry, [*getCollections(entry), collection])
 
 
-def removeGroup(entry: Entry, group: str) -> None:
-    """Remove ``group`` from the entry's group list (no-op if absent)."""
-    setGroups(entry, [g for g in getGroups(entry) if g != group])
+def removeCollection(entry: Entry, collection: str) -> None:
+    """Remove ``collection`` from the entry's collections (no-op if absent)."""
+    setCollections(entry, [c for c in getCollections(entry) if c != collection])
 
 
 def groupBy(library: Library, field: str) -> dict[str, list[Entry]]:
@@ -86,5 +86,5 @@ def groupByTag(library: Library) -> dict[str, list[Entry]]:
 
 
 def groupByCollection(library: Library) -> dict[str, list[Entry]]:
-    """Partition the library by ``bibtidygroups`` value."""
-    return groupBy(library, GROUPS_FIELD)
+    """Partition the library by ``bibtidycollections`` value."""
+    return groupBy(library, COLLECTIONS_FIELD)

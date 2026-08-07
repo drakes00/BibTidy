@@ -6,13 +6,17 @@ import shlex
 from dataclasses import dataclass
 
 from .model import Entry, Library
-from .tags import GROUPS_FIELD, TAGS_FIELD
+from .tags import COLLECTIONS_FIELD, TAGS_FIELD
 
+# ``group``/``groups`` are kept as aliases for ``collection``: the field was named
+# ``bibtidygroups`` before M2 and the JabRef vocabulary users arrive with says "group".
 _ALIASES = {
     "tag": TAGS_FIELD,
     "tags": TAGS_FIELD,
-    "group": GROUPS_FIELD,
-    "collection": GROUPS_FIELD,
+    "collection": COLLECTIONS_FIELD,
+    "collections": COLLECTIONS_FIELD,
+    "group": COLLECTIONS_FIELD,
+    "groups": COLLECTIONS_FIELD,
     "type": "@type",
     "key": "@key",
 }

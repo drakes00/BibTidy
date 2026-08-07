@@ -6,16 +6,16 @@ from bibtidy import (
     Entry,
     Library,
     TAGS_FIELD,
-    GROUPS_FIELD,
-    addGroup,
+    COLLECTIONS_FIELD,
+    addCollection,
     addTag,
-    getGroups,
+    getCollections,
     getTags,
     groupByCollection,
     groupByTag,
-    removeGroup,
+    removeCollection,
     removeTag,
-    setGroups,
+    setCollections,
     setTags,
 )
 
@@ -57,31 +57,37 @@ class TestTagOperations:
         assert getTags(e) == ["alpha", "gamma"]
 
 
-class TestGroupOperations:
-    def test_get_groups_parses_values(self) -> None:
-        e = Entry("article", "x", {GROUPS_FIELD: "collection-a, collection-b"})
-        assert getGroups(e) == ["collection-a", "collection-b"]
+class TestCollectionOperations:
+    def test_get_collections_parses_values(self) -> None:
+        e = Entry("article", "x", {COLLECTIONS_FIELD: "collection-a, collection-b"})
+        assert getCollections(e) == ["collection-a", "collection-b"]
 
-    def test_set_groups_canonicalizes(self) -> None:
+    def test_set_collections_canonicalizes(self) -> None:
         e = Entry("article", "x", {})
-        setGroups(e, ["z", "a"])
-        assert e.fields[GROUPS_FIELD] == "a, z"
+        setCollections(e, ["z", "a"])
+        assert e.fields[COLLECTIONS_FIELD] == "a, z"
 
-    def test_set_groups_empty_clears(self) -> None:
-        e = Entry("article", "x", {GROUPS_FIELD: "x"})
-        setGroups(e, [])
-        assert GROUPS_FIELD not in e.fields
+    def test_set_collections_empty_clears(self) -> None:
+        e = Entry("article", "x", {COLLECTIONS_FIELD: "x"})
+        setCollections(e, [])
+        assert COLLECTIONS_FIELD not in e.fields
 
-    def test_add_group(self) -> None:
+    def test_add_collection(self) -> None:
         e = Entry("article", "x", {})
-        addGroup(e, "col1")
-        addGroup(e, "col2")
-        assert getGroups(e) == ["col1", "col2"]
+        addCollection(e, "col1")
+        addCollection(e, "col2")
+        assert getCollections(e) == ["col1", "col2"]
 
-    def test_remove_group(self) -> None:
-        e = Entry("article", "x", {GROUPS_FIELD: "c1, c2"})
-        removeGroup(e, "c1")
-        assert getGroups(e) == ["c2"]
+    def test_remove_collection(self) -> None:
+        e = Entry("article", "x", {COLLECTIONS_FIELD: "c1, c2"})
+        removeCollection(e, "c1")
+        assert getCollections(e) == ["c2"]
+
+    def test_tags_and_collections_are_independent(self) -> None:
+        e = Entry("article", "x", {})
+        addTag(e, "shared-name")
+        assert getCollections(e) == []
+        assert COLLECTIONS_FIELD not in e.fields
 
 
 class TestGroupBy:
@@ -100,13 +106,13 @@ class TestGroupBy:
     def test_group_by_collection(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {GROUPS_FIELD: "grp"}),
-                Entry("article", "b", {GROUPS_FIELD: "grp"}),
+                Entry("article", "a", {COLLECTIONS_FIELD: "thesis"}),
+                Entry("article", "b", {COLLECTIONS_FIELD: "thesis"}),
                 Entry("article", "c", {}),
             ]
         )
-        groups = groupByCollection(lib)
-        assert groups == {"grp": [lib.entries[0], lib.entries[1]]}
+        collections = groupByCollection(lib)
+        assert collections == {"thesis": [lib.entries[0], lib.entries[1]]}
 
     def test_entry_with_no_tags_absent_from_groups(self) -> None:
         lib = Library([Entry("article", "a", {}), Entry("article", "b", {TAGS_FIELD: "x"})])

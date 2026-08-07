@@ -31,13 +31,18 @@ class TestParseQuery:
         terms = parseQuery("tag:reading-list")
         assert terms[0].field == "bibtidytags"
 
-    def test_group_alias(self) -> None:
-        terms = parseQuery("group:my-group")
-        assert terms[0].field == "bibtidygroups"
-
     def test_collection_alias(self) -> None:
         terms = parseQuery("collection:my-col")
-        assert terms[0].field == "bibtidygroups"
+        assert terms[0].field == "bibtidycollections"
+
+    def test_plural_collections_alias(self) -> None:
+        terms = parseQuery("collections:my-col")
+        assert terms[0].field == "bibtidycollections"
+
+    def test_group_alias_still_resolves_to_collections(self) -> None:
+        # "group" is the pre-M2 name and JabRef's vocabulary; kept working on purpose.
+        assert parseQuery("group:thesis")[0].field == "bibtidycollections"
+        assert parseQuery("groups:thesis")[0].field == "bibtidycollections"
 
     def test_type_alias(self) -> None:
         terms = parseQuery("type:article")

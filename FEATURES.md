@@ -74,11 +74,16 @@ Internal layout keeps these cleanly separated even within one repo:
 - Small query syntax over metadata fields, e.g. `author:smith year:2020
   tag:reading-list`. Not full-text (no note/abstract body search — metadata only).
 
-### Tags & Collections (Groups)
-- Both stored as custom BibTeX fields on each entry (not reusing the standard
-  `keywords` field, to keep bibtidy's own concepts explicit and separate).
-- A "collection"/"group" is a label an entry can belong to within a single library
-  (JabRef "groups"-style), not a separate file per collection.
+### Tags & Collections
+- Both stored as custom BibTeX fields on each entry — `bibtidytags` and
+  `bibtidycollections` (not reusing the standard `keywords` field, to keep bibtidy's
+  own concepts explicit and separate).
+- A "collection" is a label an entry can belong to within a single library (what
+  JabRef calls a "group"), not a separate file per collection. **Vocabulary**: bibtidy
+  says *collection* throughout — the API, the CLI noun, and the stored field. The
+  search syntax also accepts `group:`/`groups:` as aliases for `collection:`, both
+  because JabRef users arrive with that word and because the field was named
+  `bibtidygroups` before M2.
 - Grouping feature presents entries organized by these tag/collection fields.
 
 ### Merge
@@ -150,17 +155,19 @@ its own before starting the next.
 
 ### M2 — CLI ✅
 - Typer app wrapping M0/M1 operations: `bibtidy validate`, `bibtidy fmt`,
-  `bibtidy sort`, `bibtidy search`, `bibtidy merge`, `bibtidy keygen`.
+  `bibtidy sort`, `bibtidy search`, `bibtidy merge`, `bibtidy keygen`, plus
+  `bibtidy tag` and `bibtidy collection` (each with `add`/`rm`/`list`).
 - Scriptable: stdout carries data (BibTeX or JSON) and stderr carries commentary, so
   commands compose in a pipeline; `-`/omitted path reads stdin. Exit codes are 0
   success, 1 findings, 2 usage error, 3 runtime error.
 - Output is never written to a file without an explicit `-i`/`--in-place` or
   `-o`/`--output`.
+- Label mutations require an explicit selector — `--key` (repeatable), `--query` in
+  the M1 search syntax, or `--all`. No selector is a usage error rather than a silent
+  library-wide rewrite, and a `--key` matching nothing aborts instead of no-oping.
+- `tag` and `collection` are generated from one field-parameterized factory, so the
+  two nouns cannot drift apart.
 - `CliRunner`-based tests for every command.
-- **Deferred to a follow-up**: `bibtidy tag` and `bibtidy group`. The core tag/group
-  helpers act on a single `Entry`, so the CLI has to own entry selection (by key vs.
-  by query, and whether a mutation applies to a filtered subset) — that deserves its
-  own design pass rather than being tacked on here.
 
 ### M3 — Dedup
 - Dedicated design session for the DOI + fuzzy-title matching algorithm (see Open
@@ -176,6 +183,14 @@ its own before starting the next.
 ### M5 — Packaging & release
 - Single-binary packaging decision executed (PyInstaller vs Nuitka).
 - GitHub Actions CI finalized (lint/type-check/tests), Python version floor confirmed.
+- **Lower the Python floor before release.** `pyproject.toml` currently pins
+  `python = "^3.14"`, inherited from the initial scaffolding rather than chosen. For a
+  tool positioned as a JabRef replacement that excludes essentially every current user
+  — most distributions still ship 3.11–3.13. Nothing in the code needs 3.14: the
+  syntax actually used (PEP 604 `X | None`, `Annotated`, `from __future__ import
+  annotations`) works on 3.10+. Decide the floor deliberately, from the real
+  constraints — `ty`'s minimum supported version and Typer/Flet's — then widen the pin
+  and add a CI matrix across the supported range.
 - First PyPI release, after the name-collision check.
 
 ## Open items for future sessions
@@ -184,7 +199,8 @@ its own before starting the next.
   session.
 - Confirm "bibtidy" has no conflicting PyPI package name or GitHub repo before first
   push.
-- Python version floor, GitHub Actions workflow details.
+- Python version floor (currently `^3.14`, almost certainly too high — see M5) and
+  GitHub Actions workflow details, including a version matrix once the floor drops.
 - Single-binary packaging approach (PyInstaller vs Nuitka) — decide once GUI work
   starts.
 
@@ -206,7 +222,7 @@ its own before starting the next.
 | **Tags & collections** — custom fields, group-by | ✅ Done | `bibtidy/core/tags.py` |
 | **Merge** — combine multiple `.bib` files | ✅ Done | `bibtidy/core/merge.py` (overlap flagging is a pre-M3 stub) |
 | **CLI** — Typer app (`validate`, `fmt`, `sort`, `search`, `merge`, `keygen`) | ✅ Done | `bibtidy/cli/` |
+| **CLI** — `tag` / `collection` (`add`, `rm`, `list`) | ✅ Done | `bibtidy/cli/labels.py` |
 | **Dedup** — DOI + fuzzy title matching | 🔲 Todo | M3 (algorithm TBD; `flagOverlaps` is a placeholder) |
-| **CLI** — `tag` / `group` commands | 🔲 Todo | Deferred from M2; needs an entry-selection design |
 | **GUI** — Flet app | 🔲 Todo | M4 |
 | **Packaging** — PyPI release, single-binary | 🔲 Todo | M5 |

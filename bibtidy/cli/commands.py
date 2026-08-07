@@ -24,8 +24,10 @@ from ..core.model import Entry
 from ..core.parser import parseString
 from ..core.search import search as searchLibrary
 from ..core.sorting import sortedEntries
+from ..core.tags import COLLECTIONS_FIELD, TAGS_FIELD
 from ..core.validation import ValidationIssue, validate as validateLibrary
 from ..core.writer import toString
+from .labels import buildLabelApp
 from .io import (
     EXIT_FINDINGS,
     emitLibrary,
@@ -312,3 +314,8 @@ def keygen(
             err.print(f"{old} -> {new}")
 
     emitLibrary(library, source=source, inPlace=inPlace, output=output)
+
+
+# `tag` and `collection` are the same three operations over two different fields.
+app.add_typer(buildLabelApp("tag", TAGS_FIELD), name="tag")
+app.add_typer(buildLabelApp("collection", COLLECTIONS_FIELD), name="collection")
