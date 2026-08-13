@@ -32,7 +32,7 @@ jobs:
             pip-wheels-${{ runner.os }}-3.14-
 
       - name: Install dependencies
-        run: poetry install
+        run: poetry install --extras gui
 
       - name: Run pytest
         run: poetry run pytest --cov bibtidy --cov-report=term-missing

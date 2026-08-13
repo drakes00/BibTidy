@@ -32,7 +32,7 @@ jobs:
             pip-wheels-${{ runner.os }}-3.14-
 
       - name: Install dependencies
-        run: poetry install
+        run: poetry install --extras gui
 
       - name: Run pylint
         run: poetry run pylint --rcfile=.github/workflows/pylintrc --fail-under=9.5 bibtidy

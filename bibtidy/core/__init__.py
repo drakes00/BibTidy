@@ -21,6 +21,7 @@ from .keygen import assignKeys, baseKey
 from .merge import MergeResult, merge
 from .model import Entry, Library
 from .parser import parseFile, parseString
+from .render import renderText
 from .search import matches, parseQuery, search
 from .sorting import sortLibrary, sortedEntries
 from .tags import (
@@ -47,6 +48,7 @@ __all__ = [
     "parseFile",
     "toString",
     "writeFile",
+    "renderText",
     "validate",
     "validateEntry",
     "ValidationIssue",
