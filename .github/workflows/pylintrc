@@ -18,6 +18,10 @@ min-public-methods=0
 # Maximum number of arguments for function / method
 max-args=12
 
+# A Typer command declares one parameter per CLI flag, and Click always calls it
+# by keyword, so a wide signature is the framework's shape rather than a smell.
+max-positional-arguments=12
+
 # Maximum number of attributes for a class (see R0902).
 max-attributes=20
 

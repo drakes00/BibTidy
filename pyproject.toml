@@ -60,6 +60,9 @@ min-public-methods = 0
 
 [tool.pylint.design]
 max-args = 12
+# A Typer command declares one parameter per CLI flag, and Click always calls it
+# by keyword, so a wide signature is the framework's shape rather than a smell.
+max-positional-arguments = 12
 max-attributes = 20
 
 [tool.pylint."messages control"]

@@ -1,44 +1,15 @@
 """Citation-key generation: JabRef-style [auth][year] with a/b/c disambiguation."""
 from __future__ import annotations
 
-import re
-
 from .model import Entry, Library
-
-_LATEX_COMMAND = re.compile(r"\\[a-zA-Z]+|\\.")   # \'e, \textbf, ...
-_NON_ALNUM = re.compile(r"[^0-9A-Za-z]+")
-
-
-def _clean(text: str) -> str:
-    return _NON_ALNUM.sub("", _LATEX_COMMAND.sub("", text))
-
-
-def _firstAuthorLastName(entry: Entry) -> str:
-    raw = entry.get("author") or entry.get("editor") or ""
-    if not raw:
-        return ""
-    first = raw.split(" and ")[0].strip()
-    if "," in first:
-        last = first.split(",", 1)[0]
-    else:
-        tokens = first.split()
-        last = tokens[-1] if tokens else ""
-    return _clean(last)
-
-
-def _year(entry: Entry) -> str:
-    for source in (entry.get("year"), entry.get("date")):
-        match = re.search(r"\d{4}", source or "")
-        if match:
-            return match.group(0)
-    return ""
+from .normalize import entryYear, firstAuthorSurname
 
 
 def baseKey(entry: Entry) -> str:
     """The un-disambiguated [auth][year] key for a single entry."""
-    auth = _firstAuthorLastName(entry)
+    auth = firstAuthorSurname(entry)
     auth = auth[:1].upper() + auth[1:] if auth else ""
-    return f"{auth}{_year(entry)}" or "unknown"
+    return f"{auth}{entryYear(entry)}" or "unknown"
 
 
 def _suffix(index: int) -> str:

@@ -1,0 +1,195 @@
+% One case per detection rule and per guard. Every entry here is referenced by a
+% test in tests/test_dedup.py or tests/test_cli_dedup.py; keep the two in step.
+
+% Rule 1 — same DOI, written bare in one entry and as a resolver URL in the other.
+@article{Vaswani2017,
+  author = {Vaswani, Ashish and Shazeer, Noam},
+  title = {Attention Is All You Need},
+  journal = {NeurIPS},
+  year = {2017},
+  doi = {10.5555/3295222.3295349},
+  pages = {5998--6008},
+}
+
+@inproceedings{Vaswani2017a,
+  author = {Vaswani, Ashish},
+  title = {Attention is all you need.},
+  year = {2017},
+  doi = {https://doi.org/10.5555/3295222.3295349},
+  url = {https://papers.nips.cc/paper/7181},
+}
+
+% Rule 2 — same arXiv id, one with the arXiv: prefix and a version suffix.
+@misc{Goodfellow2014,
+  author = {Goodfellow, Ian},
+  title = {Generative Adversarial Networks},
+  year = {2014},
+  eprint = {arXiv:1406.2661v1},
+}
+
+@misc{Goodfellow2014a,
+  author = {Goodfellow, Ian},
+  title = {Generative Adversarial Nets},
+  year = {2014},
+  eprint = {1406.2661},
+  note = {Workshop version},
+}
+
+% Rule 3 — same ISBN, one hyphenated.
+@book{Cormen2009,
+  author = {Cormen, Thomas H.},
+  title = {Introduction to Algorithms},
+  publisher = {MIT Press},
+  year = {2009},
+  isbn = {978-0-262-03384-8},
+}
+
+@book{Cormen2009a,
+  author = {Cormen, Thomas H.},
+  title = {Introduction to Algorithms, Third Edition},
+  publisher = {The MIT Press},
+  year = {2009},
+  isbn = {9780262033848},
+}
+
+% Rule 4 — the preprint and the paper it became. Same title, one year apart, one
+% side carrying an arXiv id and no DOI, the other a DOI.
+@misc{Devlin2018,
+  author = {Devlin, Jacob and Chang, Ming-Wei},
+  title = {BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  year = {2018},
+  eprint = {1810.04805},
+}
+
+@inproceedings{Devlin2019,
+  author = {Devlin, Jacob and Chang, Ming-Wei},
+  title = {BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  booktitle = {NAACL-HLT},
+  year = {2019},
+  doi = {10.18653/v1/N19-1423},
+}
+
+% Rule 5, duplicate — word-for-word the same title (only case and punctuation
+% differ), one author, adjacent years, no shared identifier. Identical titles are
+% the only way a title on its own produces a duplicate.
+@article{Shannon1948,
+  author = {Shannon, Claude E.},
+  title = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  year = {1948},
+}
+
+@article{Shannon1949,
+  author = {Shannon, Claude E.},
+  title = {A mathematical theory of communication.},
+  journal = {The Bell System Technical Journal},
+  year = {1949},
+}
+
+% Rule 5, review — everything above agrees except that one copy drops the
+% subtitle. The titles score 1.00 through containment but are not word for word
+% the same, so this is reported rather than merged.
+@article{Schmidhuber2015,
+  author = {Schmidhuber, Jürgen},
+  title = {Deep Learning in Neural Networks: An Overview},
+  journal = {Neural Networks},
+  year = {2015},
+  bibtidytags = {survey},
+}
+
+@article{Schmidhuber2015a,
+  author = {Schmidhuber, Jürgen},
+  title = {Deep Learning in Neural Networks},
+  journal = {Neural Networks},
+  year = {2016},
+  volume = {61},
+  bibtidytags = {reading-list},
+}
+
+% Rule 7 — the same generic title on two unrelated papers. Different authors,
+% different years, different venues: never a duplicate.
+@inproceedings{Smith2019,
+  author = {Smith, John},
+  title = {Introduction and Motivation for the Work},
+  booktitle = {Proceedings of FooCon},
+  year = {2019},
+}
+
+@inproceedings{Jones2021,
+  author = {Jones, Alice},
+  title = {Introduction and Motivation for the Work},
+  booktitle = {Proceedings of BarSym},
+  year = {2021},
+}
+
+% Every token but the volume number agrees, and these are two different books.
+% Reported as a review, never merged: the titles are not word for word the same.
+@book{Knuth1968,
+  author = {Knuth, Donald E.},
+  title = {The Art of Computer Programming, Volume 1},
+  publisher = {Addison-Wesley},
+  year = {1968},
+}
+
+@book{Knuth1969,
+  author = {Knuth, Donald E.},
+  title = {The Art of Computer Programming, Volume 2},
+  publisher = {Addison-Wesley},
+  year = {1969},
+}
+
+% Two manuals for different processors. Every word but the model number and the
+% version agrees, and containment scores them at exactly the 0.80 threshold, so
+% they are reported — but a title alone never merges anything.
+@manual{ArmR52,
+  title = {Arm Cortex-R52 Processor Technical Reference Manual (version 1.0)},
+  organization = {Arm Limited},
+  year = {2020},
+}
+
+@manual{ArmA76ae,
+  title = {Arm Cortex-A76ae Core Technical Reference Manual (version 0.1)},
+  organization = {Arm Limited},
+  year = {2018},
+}
+
+% Containment token guard — the short title is wholly inside the long one, and
+% they are not the same paper.
+@article{Bengio2015,
+  author = {Bengio, Yoshua},
+  title = {Deep Learning},
+  journal = {Nature},
+  year = {2015},
+}
+
+@article{Mnih2015,
+  author = {Mnih, Volodymyr},
+  title = {Human-level Control through Deep Reinforcement Learning},
+  journal = {Nature},
+  year = {2015},
+}
+
+% Two different people sharing a surname. Same title words, same year, but John
+% is not Jane.
+@article{SmithJohn2020,
+  author = {Smith, John},
+  title = {Robust Optimisation Under Bounded Uncertainty},
+  journal = {Optimisation Letters},
+  year = {2020},
+}
+
+@article{SmithJane2020,
+  author = {Smith, Jane},
+  title = {Robust Optimisation Under Bounded Uncertainty},
+  journal = {Journal of Optimisation},
+  year = {2020},
+}
+
+% An entry that matches nothing, so the fixture also covers the quiet case.
+@online{Lonely2023,
+  author = {Solo, Han},
+  title = {A Completely Unrelated Note About Parsecs},
+  url = {https://example.invalid/parsecs},
+  year = {2023},
+  urldate = {2023-05-04},
+}

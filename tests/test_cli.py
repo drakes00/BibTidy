@@ -255,13 +255,15 @@ class TestMerge:
         assert report["keyCollisions"] == ["Smith2020"]
         assert len(parseString(result.stdout)) == 3
 
-    def test_duplicate_report_names_its_provisional_status(self, tmp_path: Path) -> None:
-        one = writeBib(tmp_path, "@misc{a, title={Same Thing}}\n", "one.bib")
-        two = writeBib(tmp_path, "@misc{b, title={Same Thing}}\n", "two.bib")
+    def test_duplicate_report_carries_the_verdict_and_points_at_dedup(
+        self, tmp_path: Path
+    ) -> None:
+        one = writeBib(tmp_path, "@misc{a, title={Same Thing Entirely Alike}}\n", "one.bib")
+        two = writeBib(tmp_path, "@misc{b, title={Same Thing Entirely Alike}}\n", "two.bib")
         result = runner.invoke(app, ["merge", str(one), str(two)])
         assert result.exit_code == 0
-        assert "likely duplicate (title)" in result.stderr
-        assert "M3" in result.stderr
+        assert "review (title): a, b" in result.stderr
+        assert "bibtidy dedup" in result.stderr
 
     def test_duplicate_titles_are_flagged(self, tmp_path: Path) -> None:
         one = writeBib(tmp_path, "@misc{a, title={Same Thing}}\n", "one.bib")

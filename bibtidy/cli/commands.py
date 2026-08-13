@@ -27,6 +27,7 @@ from ..core.sorting import sortedEntries
 from ..core.tags import COLLECTIONS_FIELD, TAGS_FIELD
 from ..core.validation import ValidationIssue, validate as validateLibrary
 from ..core.writer import toString
+from .dedup import dedup
 from .labels import buildLabelApp
 from .io import (
     EXIT_FINDINGS,
@@ -262,8 +263,8 @@ def _reportMerge(result: MergeResult, asJson: bool) -> None:
             {
                 "keyCollisions": result.keyCollisions,
                 "likelyDuplicates": [
-                    {"reason": o.reason, "value": o.value, "keys": list(o.keys)}
-                    for o in result.likelyDuplicates
+                    {"verdict": c.verdict, "reason": c.reason, "keys": list(c.keys)}
+                    for c in result.likelyDuplicates
                 ],
             },
             err=True,
@@ -273,13 +274,10 @@ def _reportMerge(result: MergeResult, asJson: bool) -> None:
     err = errConsole()
     for key in result.keyCollisions:
         err.print(f"key collision: {key}")
-    for overlap in result.likelyDuplicates:
-        err.print(
-            f"likely duplicate ({overlap.reason}): {', '.join(overlap.keys)}"
-            f" share {overlap.value}"
-        )
+    for cluster in result.likelyDuplicates:
+        err.print(f"{cluster.verdict} ({cluster.reason}): {', '.join(cluster.keys)}")
     if result.likelyDuplicates:
-        err.print("note: duplicate detection is a provisional heuristic until M3.")
+        err.print("note: run `bibtidy dedup` on the result to resolve these.")
 
 
 @app.command()
@@ -315,6 +313,8 @@ def keygen(
 
     emitLibrary(library, source=source, inPlace=inPlace, output=output)
 
+
+app.command()(dedup)
 
 # `tag` and `collection` are the same three operations over two different fields.
 app.add_typer(buildLabelApp("tag", TAGS_FIELD), name="tag")

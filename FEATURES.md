@@ -59,9 +59,29 @@ Internal layout keeps these cleanly separated even within one repo:
 - Reports missing required fields per entry.
 
 ### Deduplication
-- Detects likely-duplicate entries using DOI matching and fuzzy title matching.
-- **Algorithm design is an open item** — deliberately deferred to a dedicated follow-up
-  design session (the matching/scoring approach deserves its own discussion).
+- Detects duplicate entries with an ordered cascade of explicit rules, first match
+  wins, each verdict naming the rule behind it. Identifiers first (DOI, arXiv id,
+  ISBN, PMID, all normalised before comparison), then title-based rules corroborated
+  by the first author and the year.
+- Three verdicts rather than one: `duplicate` (merge it), `variant` (a preprint and
+  the paper it became — reported, never merged), `review` (a title match with nothing
+  else agreeing).
+- Titles are compared as word sets: overlap, with a containment fallback so a copy
+  that drops its subtitle is still reported, guarded by a minimum token count and a
+  length ratio.
+- **A title on its own only produces a `duplicate` when the two titles are word for
+  word the same.** Case, punctuation and word order are normalised away first, so
+  *Deep learning.* and *Deep Learning* qualify; a dropped subtitle, an abbreviated
+  venue or a differing volume number do not, and land in `review` instead. Two Arm
+  reference manuals for different processors share every word but the model number
+  and score 0.80, which is why a high score is not on its own enough to merge.
+  Identifier rules are unaffected: a shared DOI is evidence in its own right.
+- Resolution is split from detection: `planMerge` reports what a merge would gain and
+  which fields clash, `applyMerge` carries it out given one choice per clash. The CLI
+  answers by prompting, the GUI will answer with its own widgets, and neither holds
+  matching logic of its own.
+- The base entry is the one appearing first in the file, so the surviving citation key
+  is the one most likely already cited in a document.
 
 ### Sorting
 - Deterministic entry sorting (drives the canonical writer's entry order).
@@ -169,10 +189,23 @@ its own before starting the next.
   two nouns cannot drift apart.
 - `CliRunner`-based tests for every command.
 
-### M3 — Dedup
-- Dedicated design session for the DOI + fuzzy-title matching algorithm (see Open
-  Items — deliberately not designed yet).
-- Implement once designed; expose via both the core API and `bibtidy dedup`.
+### M3 — Dedup ✅
+- Rule cascade designed and implemented in `bibtidy/core/dedup.py`, with the
+  normalisation it needs factored into `bibtidy/core/normalize.py` and shared with
+  key generation.
+- Three verdicts (`duplicate`, `variant`, `review`); clusters join only pairs sharing
+  a verdict, so a weak title match never pulls an entry into a strong cluster.
+- A title-based `duplicate` requires the two titles to be word for word the same;
+  anything short of that is reported for review rather than merged.
+- Candidate pairs are restricted by blocking keys before any rule runs. Both
+  similarity measures divide by at least the shorter title's length, so a matching
+  pair must share most of it — which bounds how many tokens an entry has to be probed
+  with. Detection stays near linear; the results are the same either way.
+- `bibtidy dedup` reports to stdout and exits 1 on findings; `--apply` collapses the
+  duplicates, prompting per conflicting field when there is a terminal to prompt on
+  and otherwise keeping the base entry's value and reporting what it discarded.
+- `merge` now reports real clusters instead of the provisional two-pass overlap check;
+  `Overlap` and `flagOverlaps` are gone.
 
 ### M4 — GUI
 - Flet app behind the `gui` extra: entry table (filter/sort/search), detail/edit
@@ -195,10 +228,8 @@ its own before starting the next.
 
 ## Open items for future sessions
 
-- Dedup matching/scoring algorithm (DOI + fuzzy title matching) — dedicated design
-  session.
-- Confirm "bibtidy" has no conflicting PyPI package name or GitHub repo before first
-  push.
+- Confirm "bibtidy" has no conflicting PyPI package name before first release. The
+  GitHub side is settled: the repo is `BibTidy/BibTidy`.
 - Python version floor (currently `^3.14`, almost certainly too high — see M5) and
   GitHub Actions workflow details, including a version matrix once the floor drops.
 - Single-binary packaging approach (PyInstaller vs Nuitka) — decide once GUI work
@@ -206,7 +237,7 @@ its own before starting the next.
 
 ---
 
-*Last updated: M2 — CLI.*
+*Last updated: M3 — Dedup.*
 
 | Feature | Status | Notes |
 |---|---|---|
@@ -220,9 +251,11 @@ its own before starting the next.
 | **Sorting** — standalone operation | ✅ Done | `bibtidy/core/sorting.py` |
 | **Search** — metadata query syntax | ✅ Done | `bibtidy/core/search.py` |
 | **Tags & collections** — custom fields, group-by | ✅ Done | `bibtidy/core/tags.py` |
-| **Merge** — combine multiple `.bib` files | ✅ Done | `bibtidy/core/merge.py` (overlap flagging is a pre-M3 stub) |
+| **Merge** — combine multiple `.bib` files | ✅ Done | `bibtidy/core/merge.py` |
 | **CLI** — Typer app (`validate`, `fmt`, `sort`, `search`, `merge`, `keygen`) | ✅ Done | `bibtidy/cli/` |
 | **CLI** — `tag` / `collection` (`add`, `rm`, `list`) | ✅ Done | `bibtidy/cli/labels.py` |
-| **Dedup** — DOI + fuzzy title matching | 🔲 Todo | M3 (algorithm TBD; `flagOverlaps` is a placeholder) |
+| **Normalisation** — identifiers, author names, title tokens | ✅ Done | `bibtidy/core/normalize.py` |
+| **Dedup** — rule cascade, three verdicts, plan/apply merging | ✅ Done | `bibtidy/core/dedup.py` |
+| **CLI** — `dedup` (report, `--apply`, per-field conflict prompts) | ✅ Done | `bibtidy/cli/dedup.py` |
 | **GUI** — Flet app | 🔲 Todo | M4 |
 | **Packaging** — PyPI release, single-binary | 🔲 Todo | M5 |

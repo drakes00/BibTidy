@@ -111,6 +111,11 @@ def stdoutIsTty() -> bool:
     return sys.stdout.isatty()
 
 
+def stdinIsTty() -> bool:
+    """True when stdin is a terminal, so a command may prompt for an answer."""
+    return sys.stdin.isatty()
+
+
 def entryPayload(entry: Entry) -> dict[str, object]:
     """The canonical JSON shape of an entry, shared by every ``--json`` output."""
     return {"key": entry.key, "type": entry.entryType, "fields": dict(entry.fields)}

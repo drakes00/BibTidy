@@ -6,8 +6,19 @@ the (future) CLI and GUI layers wrap.
 
 from __future__ import annotations
 
+from .dedup import (
+    DUPLICATE,
+    REVIEW,
+    VARIANT,
+    Cluster,
+    FieldConflict,
+    MergePlan,
+    applyMerge,
+    findDuplicates,
+    planMerge,
+)
 from .keygen import assignKeys, baseKey
-from .merge import MergeResult, Overlap, flagOverlaps, merge
+from .merge import MergeResult, merge
 from .model import Entry, Library
 from .parser import parseFile, parseString
 from .search import matches, parseQuery, search
@@ -59,7 +70,14 @@ __all__ = [
     "groupByTag",
     "groupByCollection",
     "merge",
-    "flagOverlaps",
     "MergeResult",
-    "Overlap",
+    "findDuplicates",
+    "planMerge",
+    "applyMerge",
+    "Cluster",
+    "FieldConflict",
+    "MergePlan",
+    "DUPLICATE",
+    "VARIANT",
+    "REVIEW",
 ]
