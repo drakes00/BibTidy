@@ -52,7 +52,10 @@ _FIELD_PRIORITY: tuple[str, ...] = (
     "abstract",
 )
 
-_PRIORITY_INDEX: dict[str, int] = {name: i for i, name in enumerate(_FIELD_PRIORITY)}
+_PRIORITY_INDEX: dict[str, int] = {
+    name: i
+    for i, name in enumerate(_FIELD_PRIORITY)
+}
 
 INDENT = "  "
 
@@ -87,9 +90,7 @@ def toString(library: Library, order: Iterable[Entry] | None = None) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
-def writeFile(
-    library: Library, path: str | Path, order: Iterable[Entry] | None = None
-) -> None:
+def writeFile(library: Library, path: str | Path, order: Iterable[Entry] | None = None) -> None:
     """Write the library to ``path`` as canonical UTF-8 BibTeX.
 
     If ``order`` is given, entries are written in that sequence.

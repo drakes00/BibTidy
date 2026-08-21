@@ -118,7 +118,11 @@ def stdinIsTty() -> bool:
 
 def entryPayload(entry: Entry) -> dict[str, object]:
     """The canonical JSON shape of an entry, shared by every ``--json`` output."""
-    return {"key": entry.key, "type": entry.entryType, "fields": dict(entry.fields)}
+    return {
+        "key": entry.key,
+        "type": entry.entryType,
+        "fields": dict(entry.fields)
+    }
 
 
 def emitLibrary(

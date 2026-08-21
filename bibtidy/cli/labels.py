@@ -60,9 +60,7 @@ def splitLabels(value: str) -> list[str]:
     return labels
 
 
-def selectEntries(
-    library: Library, keys: list[str] | None, query: str | None, useAll: bool
-) -> list[Entry]:
+def selectEntries(library: Library, keys: list[str] | None, query: str | None, useAll: bool) -> list[Entry]:
     """Resolve the entries a mutation applies to, in library order.
 
     Exactly one selection mechanism is required: repeated ``--key``, a ``--query``
@@ -99,7 +97,8 @@ def selectEntries(
         except ValueError as err:
             fail(f"invalid query: {err}")
 
-    chosen = {id(entry) for entry in selected}
+    chosen = {id(entry)
+              for entry in selected}
     if not chosen:
         errConsole().print("no entry selected")
         raise typer.Exit(EXIT_FINDINGS)
@@ -152,12 +151,8 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
 
     @sub.command("add", help=f"Add a {noun} to the selected entries.")
     def addCommand(
-        label: Annotated[
-            str, typer.Argument(help="The label to add; comma-separated for several.")
-        ],
-        path: Annotated[
-            Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-        ] = None,
+        label: Annotated[str, typer.Argument(help="The label to add; comma-separated for several.")],
+        path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
         *,
         keys: Annotated[
             list[str] | None,
@@ -167,18 +162,10 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
             str | None,
             typer.Option("--query", "-q", help="Select entries matching a search query."),
         ] = None,
-        useAll: Annotated[
-            bool, typer.Option("--all", help="Select every entry in the library.")
-        ] = False,
-        inPlace: Annotated[
-            bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-        ] = False,
-        output: Annotated[
-            Path | None, typer.Option("--output", "-o", help="Write to this file.")
-        ] = None,
-        asJson: Annotated[
-            bool, typer.Option("--json", help="Emit the change report as JSON on stderr.")
-        ] = False,
+        useAll: Annotated[bool, typer.Option("--all", help="Select every entry in the library.")] = False,
+        inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+        output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
+        asJson: Annotated[bool, typer.Option("--json", help="Emit the change report as JSON on stderr.")] = False,
     ) -> None:
         """Add one or more labels to the selected entries."""
         source = resolveSource(path)
@@ -189,12 +176,8 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
 
     @sub.command("rm", help=f"Remove a {noun} from the selected entries.")
     def rmCommand(
-        label: Annotated[
-            str, typer.Argument(help="The label to remove; comma-separated for several.")
-        ],
-        path: Annotated[
-            Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-        ] = None,
+        label: Annotated[str, typer.Argument(help="The label to remove; comma-separated for several.")],
+        path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
         *,
         keys: Annotated[
             list[str] | None,
@@ -204,18 +187,10 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
             str | None,
             typer.Option("--query", "-q", help="Select entries matching a search query."),
         ] = None,
-        useAll: Annotated[
-            bool, typer.Option("--all", help="Select every entry in the library.")
-        ] = False,
-        inPlace: Annotated[
-            bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-        ] = False,
-        output: Annotated[
-            Path | None, typer.Option("--output", "-o", help="Write to this file.")
-        ] = None,
-        asJson: Annotated[
-            bool, typer.Option("--json", help="Emit the change report as JSON on stderr.")
-        ] = False,
+        useAll: Annotated[bool, typer.Option("--all", help="Select every entry in the library.")] = False,
+        inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+        output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
+        asJson: Annotated[bool, typer.Option("--json", help="Emit the change report as JSON on stderr.")] = False,
     ) -> None:
         """Remove one or more labels from the selected entries."""
         source = resolveSource(path)
@@ -226,12 +201,8 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
 
     @sub.command("list", help=f"List every {noun} in the library, with entry counts.")
     def listCommand(
-        path: Annotated[
-            Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-        ] = None,
-        entries: Annotated[
-            bool, typer.Option("--entries", help="List the citation keys under each label.")
-        ] = False,
+        path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
+        entries: Annotated[bool, typer.Option("--entries", help="List the citation keys under each label.")] = False,
         asJson: Annotated[bool, typer.Option("--json", help="Emit {label: [keys]}.")] = False,
     ) -> None:
         """Report the labels in use across the library.
@@ -241,7 +212,10 @@ def buildLabelApp(noun: str, field: str) -> typer.Typer:
         buckets = groupBy(loadLibrary(resolveSource(path)), field)
 
         if asJson:
-            printJson({name: [e.key for e in items] for name, items in sorted(buckets.items())})
+            printJson({
+                name: [e.key for e in items]
+                for name, items in sorted(buckets.items())
+            })
         else:
             _renderBuckets(buckets, entries)
 

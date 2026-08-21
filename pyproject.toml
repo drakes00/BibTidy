@@ -40,11 +40,29 @@ source = ["bibtidy"]
 [tool.coverage.report]
 show_missing = true
 
+# `yapf -r -i bibtidy tests` reads this section. Kept in the repo so the layout
+# does not depend on a contributor's own ~/.config/yapf/style.
+[tool.yapf]
+based_on_style = "yapf"
+indent_width = 4
+column_limit = 120
+dedent_closing_brackets = true
+arithmetic_precedence_indication = true
+blank_line_before_nested_class_or_def = true
+each_dict_entry_on_separate_line = true
+force_multiline_dict = true
+split_all_comma_separated_values = false
+split_arguments_when_comma_terminated = true
+split_before_dict_set_generator = true
+split_complex_comprehension = true
+
 [tool.pylint.main]
 py-version = "3.14"
 
+# Matches `column_limit` in [tool.yapf] above, so the formatter and the linter
+# do not disagree about what is too long.
 [tool.pylint.format]
-max-line-length = 100
+max-line-length = 120
 
 # Naming convention: camelCase (this codebase is camelCase, not snake_case).
 # `poetry run pylint bibtidy` reads pyproject.toml, NOT .github/workflows/pylintrc,

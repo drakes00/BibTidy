@@ -46,11 +46,7 @@ class Entry:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Entry):
             return NotImplemented
-        return (
-            self.entryType == other.entryType
-            and self.key == other.key
-            and self.fields == other.fields
-        )
+        return (self.entryType == other.entryType and self.key == other.key and self.fields == other.fields)
 
     def __repr__(self) -> str:
         return f"Entry(type={self.entryType!r}, key={self.key!r}, fields={self.fields!r})"

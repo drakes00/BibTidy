@@ -21,12 +21,15 @@ from bibtidy import (
 
 
 class TestTagOperations:
+
     def test_get_tags_empty(self) -> None:
         e = Entry("article", "x", {})
         assert getTags(e) == []
 
     def test_get_tags_parses_values(self) -> None:
-        e = Entry("article", "x", {TAGS_FIELD: "  tag1 , tag2 ,  tag3  "})
+        e = Entry("article", "x", {
+            TAGS_FIELD: "  tag1 , tag2 ,  tag3  "
+        })
         assert getTags(e) == ["tag1", "tag2", "tag3"]
 
     def test_set_tags_canonicalizes(self) -> None:
@@ -40,7 +43,9 @@ class TestTagOperations:
         assert e.fields[TAGS_FIELD] == "a, b"
 
     def test_set_tags_empty_clears_field(self) -> None:
-        e = Entry("article", "x", {TAGS_FIELD: "old"})
+        e = Entry("article", "x", {
+            TAGS_FIELD: "old"
+        })
         setTags(e, [])
         assert TAGS_FIELD not in e.fields
 
@@ -52,14 +57,19 @@ class TestTagOperations:
         assert getTags(e) == ["alpha", "beta"]
 
     def test_remove_tag(self) -> None:
-        e = Entry("article", "x", {TAGS_FIELD: "alpha, beta, gamma"})
+        e = Entry("article", "x", {
+            TAGS_FIELD: "alpha, beta, gamma"
+        })
         removeTag(e, "beta")
         assert getTags(e) == ["alpha", "gamma"]
 
 
 class TestCollectionOperations:
+
     def test_get_collections_parses_values(self) -> None:
-        e = Entry("article", "x", {COLLECTIONS_FIELD: "collection-a, collection-b"})
+        e = Entry("article", "x", {
+            COLLECTIONS_FIELD: "collection-a, collection-b"
+        })
         assert getCollections(e) == ["collection-a", "collection-b"]
 
     def test_set_collections_canonicalizes(self) -> None:
@@ -68,7 +78,9 @@ class TestCollectionOperations:
         assert e.fields[COLLECTIONS_FIELD] == "a, z"
 
     def test_set_collections_empty_clears(self) -> None:
-        e = Entry("article", "x", {COLLECTIONS_FIELD: "x"})
+        e = Entry("article", "x", {
+            COLLECTIONS_FIELD: "x"
+        })
         setCollections(e, [])
         assert COLLECTIONS_FIELD not in e.fields
 
@@ -79,7 +91,9 @@ class TestCollectionOperations:
         assert getCollections(e) == ["col1", "col2"]
 
     def test_remove_collection(self) -> None:
-        e = Entry("article", "x", {COLLECTIONS_FIELD: "c1, c2"})
+        e = Entry("article", "x", {
+            COLLECTIONS_FIELD: "c1, c2"
+        })
         removeCollection(e, "c1")
         assert getCollections(e) == ["c2"]
 
@@ -91,12 +105,19 @@ class TestCollectionOperations:
 
 
 class TestGroupBy:
+
     def test_group_by_tag(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {TAGS_FIELD: "foo, bar"}),
-                Entry("article", "b", {TAGS_FIELD: "bar"}),
-                Entry("article", "c", {TAGS_FIELD: "baz"}),
+                Entry("article", "a", {
+                    TAGS_FIELD: "foo, bar"
+                }),
+                Entry("article", "b", {
+                    TAGS_FIELD: "bar"
+                }),
+                Entry("article", "c", {
+                    TAGS_FIELD: "baz"
+                }),
             ]
         )
         groups = groupByTag(lib)
@@ -106,16 +127,24 @@ class TestGroupBy:
     def test_group_by_collection(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {COLLECTIONS_FIELD: "thesis"}),
-                Entry("article", "b", {COLLECTIONS_FIELD: "thesis"}),
+                Entry("article", "a", {
+                    COLLECTIONS_FIELD: "thesis"
+                }),
+                Entry("article", "b", {
+                    COLLECTIONS_FIELD: "thesis"
+                }),
                 Entry("article", "c", {}),
             ]
         )
         collections = groupByCollection(lib)
-        assert collections == {"thesis": [lib.entries[0], lib.entries[1]]}
+        assert collections == {
+            "thesis": [lib.entries[0], lib.entries[1]]
+        }
 
     def test_entry_with_no_tags_absent_from_groups(self) -> None:
-        lib = Library([Entry("article", "a", {}), Entry("article", "b", {TAGS_FIELD: "x"})])
+        lib = Library([Entry("article", "a", {}), Entry("article", "b", {
+            TAGS_FIELD: "x"
+        })])
         groups = groupByTag(lib)
         assert "x" in groups
         assert len(groups.get("", [])) == 0

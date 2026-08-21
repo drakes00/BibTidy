@@ -20,9 +20,7 @@ def _suffix(index: int) -> str:
     return out
 
 
-def assignKeys(
-    library: Library, *, overwrite: bool = True, reserved: set[str] | None = None
-) -> dict[str, str]:
+def assignKeys(library: Library, *, overwrite: bool = True, reserved: set[str] | None = None) -> dict[str, str]:
     """Assign unique keys in place; return {old_key: new_key} for changed entries.
 
     With overwrite=False, entries that already have a key keep it (only reserved),

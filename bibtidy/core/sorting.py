@@ -15,9 +15,7 @@ def _value(entry: Entry, criterion: str) -> str:
     return (entry.get(criterion) or "").lower()
 
 
-def sortedEntries(
-    library: Library, sortBy: Sequence[str] = ("key",), reverse: bool = False
-) -> list[Entry]:
+def sortedEntries(library: Library, sortBy: Sequence[str] = ("key",), reverse: bool = False) -> list[Entry]:
     """Return the library's entries sorted by the given criteria.
 
     Sorting is case-insensitive and stable (entries comparing equal retain their
@@ -36,9 +34,7 @@ def sortedEntries(
     return sorted(library, key=lambda e: tuple(_value(e, c) for c in sortBy), reverse=reverse)
 
 
-def sortLibrary(
-    library: Library, sortBy: Sequence[str] = ("key",), reverse: bool = False
-) -> Library:
+def sortLibrary(library: Library, sortBy: Sequence[str] = ("key",), reverse: bool = False) -> Library:
     """Sort the library's entries in place and return it.
 
     A fluent alias for ``library.entries = sortedEntries(library, sortBy)``.

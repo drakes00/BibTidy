@@ -6,10 +6,16 @@ from bibtidy import Entry, Library
 
 
 def test_entry_equality_and_repr() -> None:
-    a = Entry("Article", "k", {"Title": "T"})
-    b = Entry("article", "k", {"title": "T"})
+    a = Entry("Article", "k", {
+        "Title": "T"
+    })
+    b = Entry("article", "k", {
+        "title": "T"
+    })
     assert a == b
-    assert a != Entry("article", "k", {"title": "U"})
+    assert a != Entry("article", "k", {
+        "title": "U"
+    })
     assert a != "not an entry"
     assert "k" in repr(a)
 

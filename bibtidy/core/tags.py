@@ -14,7 +14,9 @@ def _get(entry: Entry, field: str) -> list[str]:
 
 
 def _set(entry: Entry, field: str, values: Iterable[str]) -> None:
-    canon = sorted({v.strip() for v in values if v.strip()})
+    canon = sorted({v.strip()
+                    for v in values
+                    if v.strip()})
     if canon:
         entry.set(field, ", ".join(canon))
     else:

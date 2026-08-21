@@ -81,13 +81,9 @@ def rootOptions(
 
 @app.command()
 def validate(
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
     asJson: Annotated[bool, typer.Option("--json", help="Emit issues as JSON.")] = False,
-    quiet: Annotated[
-        bool, typer.Option("--quiet", "-q", help="Print nothing; report via exit code only.")
-    ] = False,
+    quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Print nothing; report via exit code only.")] = False,
 ) -> None:
     """Report entries missing the fields required for their type.
 
@@ -117,15 +113,9 @@ def _issuePayload(issue: ValidationIssue) -> dict[str, object]:
 
 @app.command()
 def fmt(
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
-    inPlace: Annotated[
-        bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-    ] = False,
-    output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write to this file.")
-    ] = None,
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
+    inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
     check: Annotated[
         bool,
         typer.Option("--check", help="Write nothing; exit 1 if the file is not canonical."),
@@ -147,9 +137,7 @@ def fmt(
 
 @app.command()
 def sort(
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
     sortBy: Annotated[
         list[str] | None,
         typer.Option(
@@ -158,15 +146,9 @@ def sort(
             help="Sort criterion: 'key', 'type', or a field name. Repeat to break ties.",
         ),
     ] = None,
-    reverse: Annotated[
-        bool, typer.Option("--reverse", "-r", help="Reverse the sort order.")
-    ] = False,
-    inPlace: Annotated[
-        bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-    ] = False,
-    output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write to this file.")
-    ] = None,
+    reverse: Annotated[bool, typer.Option("--reverse", "-r", help="Reverse the sort order.")] = False,
+    inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
 ) -> None:
     """Write a library in an explicit order rather than the canonical key order."""
     source = resolveSource(path)
@@ -177,12 +159,8 @@ def sort(
 
 @app.command()
 def search(
-    query: Annotated[
-        str, typer.Argument(help="e.g. 'author:smith year:2020 tag:reading-list'")
-    ],
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
+    query: Annotated[str, typer.Argument(help="e.g. 'author:smith year:2020 tag:reading-list'")],
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
     asJson: Annotated[bool, typer.Option("--json", help="Emit matches as JSON.")] = False,
 ) -> None:
     """Find entries by metadata. All terms must match; matching is substring, case-insensitive.
@@ -237,15 +215,9 @@ def _renderResults(results: list[Entry]) -> None:
 @app.command()
 def merge(
     files: Annotated[list[Path], typer.Argument(help="The .bib files to merge.")],
-    output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write to this file.")
-    ] = None,
-    asJson: Annotated[
-        bool, typer.Option("--json", help="Emit the collision report as JSON on stderr.")
-    ] = False,
-    strict: Annotated[
-        bool, typer.Option("--strict", help="Exit 1 if collisions or duplicates are found.")
-    ] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
+    asJson: Annotated[bool, typer.Option("--json", help="Emit the collision report as JSON on stderr.")] = False,
+    strict: Annotated[bool, typer.Option("--strict", help="Exit 1 if collisions or duplicates are found.")] = False,
 ) -> None:
     """Combine several .bib files into one, reporting key collisions and likely duplicates."""
     result = mergeLibraries([loadLibrary(resolveSource(item)) for item in files])
@@ -261,11 +233,14 @@ def _reportMerge(result: MergeResult, asJson: bool) -> None:
     if asJson:
         printJson(
             {
-                "keyCollisions": result.keyCollisions,
-                "likelyDuplicates": [
-                    {"verdict": c.verdict, "reason": c.reason, "keys": list(c.keys)}
-                    for c in result.likelyDuplicates
-                ],
+                "keyCollisions":
+                    result.keyCollisions,
+                "likelyDuplicates":
+                    [{
+                        "verdict": c.verdict,
+                        "reason": c.reason,
+                        "keys": list(c.keys)
+                    } for c in result.likelyDuplicates],
             },
             err=True,
         )
@@ -282,22 +257,14 @@ def _reportMerge(result: MergeResult, asJson: bool) -> None:
 
 @app.command()
 def keygen(
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
     noOverwrite: Annotated[
         bool,
         typer.Option("--no-overwrite", help="Only fill in blank keys; keep existing ones."),
     ] = False,
-    inPlace: Annotated[
-        bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-    ] = False,
-    output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write to this file.")
-    ] = None,
-    asJson: Annotated[
-        bool, typer.Option("--json", help="Emit the key mapping as JSON on stderr.")
-    ] = False,
+    inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
+    asJson: Annotated[bool, typer.Option("--json", help="Emit the key mapping as JSON on stderr.")] = False,
 ) -> None:
     """Assign JabRef-style [auth][year] citation keys, disambiguated with a/b/c suffixes."""
     source = resolveSource(path)

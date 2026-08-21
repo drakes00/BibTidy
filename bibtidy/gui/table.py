@@ -59,16 +59,11 @@ def buildTable(
             ft.DataColumn(
                 label=ft.Text(value=name, weight=ft.FontWeight.BOLD, color=tokyoNight.FG),
                 on_sort=onSort if field is not None else None,
-            )
-            for name, field in zip(_COLUMNS, SORT_FIELDS)
+            ) for name, field in zip(_COLUMNS, SORT_FIELDS)
         ],
         rows=[
-            ft.DataRow(
-                cells=[
-                    ft.DataCell(content=_cellText(value))
-                    for value in (str(position), *_row(entry))
-                ]
-            )
+            ft.DataRow(cells=[ft.DataCell(content=_cellText(value))
+                              for value in (str(position), *_row(entry))])
             for position, entry in enumerate(entries, start=1)
         ],
         sort_column_index=sortColumnIndex,

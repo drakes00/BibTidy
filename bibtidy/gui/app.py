@@ -32,9 +32,7 @@ class _State:
 
         field = SORT_FIELDS[self.sortColumnIndex] if self.sortColumnIndex is not None else None
         if field is not None:
-            entries = sortedEntries(
-                Library(entries), sortBy=[field], reverse=not self.sortAscending
-            )
+            entries = sortedEntries(Library(entries), sortBy=[field], reverse=not self.sortAscending)
         return entries
 
 

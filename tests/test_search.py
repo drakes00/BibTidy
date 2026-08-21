@@ -6,6 +6,7 @@ from bibtidy import Entry, Library, matches, parseQuery, search
 
 
 class TestParseQuery:
+
     def test_single_field_value(self) -> None:
         terms = parseQuery("author:smith")
         assert len(terms) == 1
@@ -54,33 +55,49 @@ class TestParseQuery:
 
 
 class TestMatches:
+
     def test_author_match(self) -> None:
-        e = Entry("article", "x", {"author": "John Smith"})
+        e = Entry("article", "x", {
+            "author": "John Smith"
+        })
         terms = parseQuery("author:smith")
         assert matches(e, terms)
 
     def test_year_match(self) -> None:
-        e = Entry("article", "x", {"year": "2020"})
+        e = Entry("article", "x", {
+            "year": "2020"
+        })
         terms = parseQuery("year:2020")
         assert matches(e, terms)
 
     def test_anded_terms_both_match(self) -> None:
-        e = Entry("article", "x", {"author": "John Smith", "year": "2020"})
+        e = Entry("article", "x", {
+            "author": "John Smith",
+            "year": "2020"
+        })
         terms = parseQuery("author:smith year:2020")
         assert matches(e, terms)
 
     def test_anded_terms_one_fails(self) -> None:
-        e = Entry("article", "x", {"author": "John Smith", "year": "2019"})
+        e = Entry("article", "x", {
+            "author": "John Smith",
+            "year": "2019"
+        })
         terms = parseQuery("author:smith year:2020")
         assert not matches(e, terms)
 
     def test_case_insensitive(self) -> None:
-        e = Entry("article", "x", {"author": "JOHN SMITH"})
+        e = Entry("article", "x", {
+            "author": "JOHN SMITH"
+        })
         terms = parseQuery("author:smith")
         assert matches(e, terms)
 
     def test_bare_term_matches_across_fields(self) -> None:
-        e = Entry("article", "smith2020", {"author": "John Smith", "year": "2020"})
+        e = Entry("article", "smith2020", {
+            "author": "John Smith",
+            "year": "2020"
+        })
         terms = parseQuery("smith")
         assert matches(e, terms)
 
@@ -90,7 +107,9 @@ class TestMatches:
         assert matches(e, terms)
 
     def test_tag_alias_match(self) -> None:
-        e = Entry("article", "x", {"bibtidytags": "reading-list"})
+        e = Entry("article", "x", {
+            "bibtidytags": "reading-list"
+        })
         terms = parseQuery("tag:reading")
         assert matches(e, terms)
 
@@ -115,17 +134,24 @@ class TestMatches:
         assert not matches(e, terms)
 
     def test_no_match(self) -> None:
-        e = Entry("article", "x", {"author": "John Smith"})
+        e = Entry("article", "x", {
+            "author": "John Smith"
+        })
         terms = parseQuery("year:2020")
         assert not matches(e, terms)
 
 
 class TestSearch:
+
     def test_search_returns_list(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {"author": "John Smith"}),
-                Entry("article", "b", {"author": "Jane Doe"}),
+                Entry("article", "a", {
+                    "author": "John Smith"
+                }),
+                Entry("article", "b", {
+                    "author": "Jane Doe"
+                }),
             ]
         )
         results = search(lib, "author:smith")
@@ -135,24 +161,38 @@ class TestSearch:
     def test_search_multiple_matches(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {"year": "2020"}),
-                Entry("article", "b", {"year": "2020"}),
-                Entry("article", "c", {"year": "2019"}),
+                Entry("article", "a", {
+                    "year": "2020"
+                }),
+                Entry("article", "b", {
+                    "year": "2020"
+                }),
+                Entry("article", "c", {
+                    "year": "2019"
+                }),
             ]
         )
         results = search(lib, "year:2020")
         assert len(results) == 2
 
     def test_search_empty_result(self) -> None:
-        lib = Library([Entry("article", "a", {"author": "John Smith"})])
+        lib = Library([Entry("article", "a", {
+            "author": "John Smith"
+        })])
         results = search(lib, "author:nonexistent")
         assert results == []
 
     def test_search_anded_terms(self) -> None:
         lib = Library(
             [
-                Entry("article", "a", {"author": "Smith", "year": "2020"}),
-                Entry("article", "b", {"author": "Smith", "year": "2019"}),
+                Entry("article", "a", {
+                    "author": "Smith",
+                    "year": "2020"
+                }),
+                Entry("article", "b", {
+                    "author": "Smith",
+                    "year": "2019"
+                }),
             ]
         )
         results = search(lib, "author:smith year:2020")

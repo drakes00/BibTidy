@@ -57,7 +57,10 @@ def _defaultChoices(plan: MergePlan) -> dict[str, str]:
     Used whenever prompting is impossible or refused. The base entry's value is
     the first in each conflict's value list.
     """
-    return {conflict.field: conflict.values[0][1] for conflict in plan.conflicts}
+    return {
+        conflict.field: conflict.values[0][1]
+        for conflict in plan.conflicts
+    }
 
 
 def _promptChoices(plan: MergePlan, position: str, cluster: Cluster) -> dict[str, str]:
@@ -78,9 +81,7 @@ def _promptChoices(plan: MergePlan, position: str, cluster: Cluster) -> dict[str
             marker = "   [default]" if index == 1 else ""
             writeErr(f"    {index}) {{{value}}}  {key}{marker}\n")
 
-        picked = typer.prompt(
-            "  >", default="1", err=True, show_default=False, prompt_suffix=" "
-        )
+        picked = typer.prompt("  >", default="1", err=True, show_default=False, prompt_suffix=" ")
         choices[conflict.field] = conflict.values[_pickIndex(picked, len(conflict.values))][1]
 
     writeErr("\n")
@@ -114,9 +115,7 @@ def _reportMerge(plan: MergePlan, choices: dict[str, str]) -> None:
         writeErr(f"  gained {', '.join(sorted(plan.gained))}\n")
 
 
-def _collapse(
-    library: Library, clusters: list[Cluster], *, interactive: bool, report: bool
-) -> dict[str, str]:
+def _collapse(library: Library, clusters: list[Cluster], *, interactive: bool, report: bool) -> dict[str, str]:
     """Merge every duplicate cluster, returning {absorbed key: surviving key}.
 
     ``variant`` and ``review`` clusters are never touched: a preprint is not its
@@ -135,15 +134,16 @@ def _collapse(
         applyMerge(library, plan, choices)
         if report:
             _reportMerge(plan, choices)
-        renamed.update({key: plan.baseKey for key in plan.absorbed})
+        renamed.update({
+            key: plan.baseKey
+            for key in plan.absorbed
+        })
 
     return renamed
 
 
 def dedup(
-    path: Annotated[
-        Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")
-    ] = None,
+    path: Annotated[Path | None, typer.Argument(help="The .bib file to read, or - for stdin.")] = None,
     apply: Annotated[  # pylint: disable=redefined-builtin
         bool,
         typer.Option("--apply", help="Collapse each duplicate cluster into one entry."),
@@ -155,12 +155,8 @@ def dedup(
             help="Never prompt; resolve every conflict in favour of the base entry.",
         ),
     ] = False,
-    inPlace: Annotated[
-        bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")
-    ] = False,
-    output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write to this file.")
-    ] = None,
+    inPlace: Annotated[bool, typer.Option("--in-place", "-i", help="Rewrite the source file.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to this file.")] = None,
     asJson: Annotated[bool, typer.Option("--json", help="Emit the report as JSON.")] = False,
     titleThreshold: Annotated[
         float,

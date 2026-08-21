@@ -28,9 +28,15 @@ def test_field_priority_then_alphabetical() -> None:
 def test_entries_sorted_by_key() -> None:
     lib = Library(
         [
-            Entry("misc", "Charlie", {"year": "3"}),
-            Entry("misc", "Alpha", {"year": "1"}),
-            Entry("misc", "Bravo", {"year": "2"}),
+            Entry("misc", "Charlie", {
+                "year": "3"
+            }),
+            Entry("misc", "Alpha", {
+                "year": "1"
+            }),
+            Entry("misc", "Bravo", {
+                "year": "2"
+            }),
         ]
     )
     out = toString(lib)
@@ -45,17 +51,22 @@ def test_quotes_converted_to_braces() -> None:
 
 
 def test_layout_shape() -> None:
-    lib = Library([Entry("article", "k", {"title": "T", "year": "2020"})])
-    assert toString(lib) == (
-        "@article{k,\n"
-        "  title = {T},\n"
-        "  year = {2020},\n"
-        "}\n"
-    )
+    lib = Library([Entry("article", "k", {
+        "title": "T",
+        "year": "2020"
+    })])
+    assert toString(lib) == ("@article{k,\n"
+                             "  title = {T},\n"
+                             "  year = {2020},\n"
+                             "}\n")
 
 
 def test_blank_line_between_entries() -> None:
-    lib = Library([Entry("misc", "a", {"year": "1"}), Entry("misc", "b", {"year": "2"})])
+    lib = Library([Entry("misc", "a", {
+        "year": "1"
+    }), Entry("misc", "b", {
+        "year": "2"
+    })])
     assert "}\n\n@misc{b," in toString(lib)
 
 

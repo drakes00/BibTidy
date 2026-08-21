@@ -56,6 +56,7 @@ def writeBib(tmpPath: Path, text: str, name: str = "refs.bib") -> Path:
 
 
 class TestValidate:
+
     def test_clean_library_is_silent_and_exits_zero(self, tmp_path: Path) -> None:
         result = runner.invoke(app, ["validate", str(writeBib(tmp_path, VALID))])
         assert result.exit_code == 0
@@ -83,6 +84,7 @@ class TestValidate:
 
 
 class TestFmt:
+
     def test_writes_canonical_bibtex_to_stdout(self, tmp_path: Path) -> None:
         path = writeBib(tmp_path, "@article{b, title={B}}\n@article{a, title={A}}\n")
         result = runner.invoke(app, ["fmt", str(path)])
@@ -136,6 +138,7 @@ class TestFmt:
 
 
 class TestSort:
+
     def test_defaults_to_key_order(self, tmp_path: Path) -> None:
         path = writeBib(tmp_path, VALID)
         result = runner.invoke(app, ["sort", str(path)])
@@ -163,13 +166,12 @@ class TestSort:
 
     def test_repeated_by_breaks_ties(self, tmp_path: Path) -> None:
         text = "@misc{x, year={2020}, title={Zed}}\n@misc{y, year={2020}, title={Abe}}\n"
-        result = runner.invoke(
-            app, ["sort", "--by", "year", "--by", "title", str(writeBib(tmp_path, text))]
-        )
+        result = runner.invoke(app, ["sort", "--by", "year", "--by", "title", str(writeBib(tmp_path, text))])
         assert result.stdout.index("Abe") < result.stdout.index("Zed")
 
 
 class TestSearch:
+
     def test_match_is_printed_and_exits_zero(self, tmp_path: Path) -> None:
         path = writeBib(tmp_path, VALID)
         result = runner.invoke(app, ["search", "author:smith", str(path)])
@@ -211,9 +213,7 @@ class TestSearch:
         assert result.exit_code == 3
         assert "invalid query" in result.stderr
 
-    def test_terminal_output_is_a_table_with_headers(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_terminal_output_is_a_table_with_headers(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(commands, "stdoutIsTty", lambda: True)
         path = writeBib(tmp_path, VALID)
         result = runner.invoke(app, ["search", "author:smith", str(path)])
@@ -225,6 +225,7 @@ class TestSearch:
 
 
 class TestMerge:
+
     def test_combines_libraries_on_stdout(self, tmp_path: Path) -> None:
         one = writeBib(tmp_path, VALID, "one.bib")
         two = writeBib(tmp_path, "@misc{Zed2022, title={Zed}}\n", "two.bib")
@@ -255,9 +256,7 @@ class TestMerge:
         assert report["keyCollisions"] == ["Smith2020"]
         assert len(parseString(result.stdout)) == 3
 
-    def test_duplicate_report_carries_the_verdict_and_points_at_dedup(
-        self, tmp_path: Path
-    ) -> None:
+    def test_duplicate_report_carries_the_verdict_and_points_at_dedup(self, tmp_path: Path) -> None:
         one = writeBib(tmp_path, "@misc{a, title={Same Thing Entirely Alike}}\n", "one.bib")
         two = writeBib(tmp_path, "@misc{b, title={Same Thing Entirely Alike}}\n", "two.bib")
         result = runner.invoke(app, ["merge", str(one), str(two)])
@@ -284,6 +283,7 @@ class TestMerge:
 
 
 class TestKeygen:
+
     def test_assigns_keys_and_reports_the_mapping(self, tmp_path: Path) -> None:
         path = writeBib(tmp_path, "@article{old, author={Smith, Jane}, year={2020}}\n")
         result = runner.invoke(app, ["keygen", str(path)])
@@ -309,7 +309,9 @@ class TestKeygen:
     def test_json_mapping_goes_to_stderr(self, tmp_path: Path) -> None:
         path = writeBib(tmp_path, "@article{old, author={Smith, Jane}, year={2020}}\n")
         result = runner.invoke(app, ["keygen", str(path), "--json"])
-        assert json.loads(result.stderr) == {"old": "Smith2020"}
+        assert json.loads(result.stderr) == {
+            "old": "Smith2020"
+        }
         assert len(parseString(result.stdout)) == 1
 
     def test_in_place_rewrites_the_file(self, tmp_path: Path) -> None:
@@ -320,6 +322,7 @@ class TestKeygen:
 
 
 class TestIo:
+
     def test_dash_reads_stdin(self) -> None:
         result = runner.invoke(app, ["validate", "-"], input=INVALID)
         assert result.exit_code == 1
@@ -358,9 +361,8 @@ class TestIo:
         assert result.exit_code == 0
         assert "bibtidy" in result.stdout
 
-    def test_version_survives_an_uninstalled_source_tree(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_version_survives_an_uninstalled_source_tree(self, monkeypatch: pytest.MonkeyPatch) -> None:
+
         def notInstalled(_name: str) -> str:
             raise PackageNotFoundError(_name)
 
@@ -381,6 +383,7 @@ class TestIo:
 
 
 class TestFixtures:
+
     def test_every_fixture_round_trips_through_fmt(self, fixture_bib: Path) -> None:
         once = runner.invoke(app, ["fmt", str(fixture_bib)])
         assert once.exit_code == 0

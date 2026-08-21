@@ -60,9 +60,7 @@ _SYMBOLS = {
 #: multi-letter control word (`\oe uvre`) is syntax, not content — it is what
 #: separates the command from the next word, and real LaTeX swallows it.
 _SYMBOL_PATTERN = re.compile(
-    r"(?:"
-    + "|".join(re.escape(name) for name in sorted(_SYMBOLS, key=len, reverse=True))
-    + r")(?![a-zA-Z]) ?"
+    r"(?:" + "|".join(re.escape(name) for name in sorted(_SYMBOLS, key=len, reverse=True)) + r")(?![a-zA-Z]) ?"
 )
 
 _BRACES = re.compile(r"[{}]")

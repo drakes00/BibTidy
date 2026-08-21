@@ -186,9 +186,8 @@ def _yearsClose(left: _Signature, right: _Signature) -> bool:
 
 def _isPreprintPair(left: _Signature, right: _Signature) -> bool:
     """Whether one side is an arXiv preprint and the other the published paper."""
-    return (bool(left.arxiv) and not left.doi and bool(right.doi)) or (
-        bool(right.arxiv) and not right.doi and bool(left.doi)
-    )
+    return (bool(left.arxiv) and not left.doi and
+            bool(right.doi)) or (bool(right.arxiv) and not right.doi and bool(left.doi))
 
 
 def _classify(  # pylint: disable=too-many-return-statements
@@ -230,20 +229,16 @@ def _classify(  # pylint: disable=too-many-return-statements
 def _identifiers(sig: _Signature) -> list[tuple[str, str]]:
     """The identifier blocking keys an entry carries."""
     return [
-        (name, value)
-        for name, value in (
+        (name, value) for name, value in (
             ("doi", sig.doi),
             ("arxiv", sig.arxiv),
             ("isbn", sig.isbn),
             ("pmid", sig.pmid),
-        )
-        if value
+        ) if value
     ]
 
 
-def _titlePrefix(
-    sig: _Signature, frequency: dict[str, int], threshold: float
-) -> list[tuple[str, str]]:
+def _titlePrefix(sig: _Signature, frequency: dict[str, int], threshold: float) -> list[tuple[str, str]]:
     """The rarest title tokens an entry must be probed with.
 
     Both similarity measures divide the shared tokens by at least the size of the
@@ -280,7 +275,11 @@ def _candidatePairs(signatures: list[_Signature], threshold: float) -> list[tupl
         for key in keys:
             buckets.setdefault(key, []).append(index)
 
-    frequency = {key[1]: len(rows) for key, rows in buckets.items() if key[0] == "title"}
+    frequency = {
+        key[1]: len(rows)
+        for key, rows in buckets.items()
+        if key[0] == "title"
+    }
 
     pairs: set[tuple[int, int]] = set()
     for index, sig in enumerate(signatures):
@@ -340,12 +339,8 @@ def _buildCluster(
     entries: list[Entry],
 ) -> Cluster:
     """Name a group of connected entries after the strongest rule that joined them."""
-    inside = [
-        reasons[pair] for pair in pairs if pair[0] in members and pair[1] in members
-    ]
-    reason, score = min(
-        inside, key=lambda item: (_REASON_ORDER.index(item[0]), item[1] or 0.0)
-    )
+    inside = [reasons[pair] for pair in pairs if pair[0] in members and pair[1] in members]
+    reason, score = min(inside, key=lambda item: (_REASON_ORDER.index(item[0]), item[1] or 0.0))
     return Cluster(verdict, reason, tuple(entries[index].key for index in members), score)
 
 
@@ -401,7 +396,9 @@ def _labelUnion(entries: list[Entry], field: str) -> str:
     """Every label on any entry of the cluster, canonicalised as one field value."""
     labels: set[str] = set()
     for entry in entries:
-        labels |= {part.strip() for part in (entry.get(field) or "").split(",") if part.strip()}
+        labels |= {part.strip()
+                   for part in (entry.get(field) or "").split(",")
+                   if part.strip()}
     return ", ".join(sorted(labels))
 
 
@@ -409,10 +406,7 @@ def _conflict(field: str, holders: dict[str, str], baseKey: str) -> FieldConflic
     """Order a field's distinct values, the base entry's first."""
     return FieldConflict(
         field,
-        tuple(
-            (key, value)
-            for value, key in sorted(holders.items(), key=lambda item: item[1] != baseKey)
-        ),
+        tuple((key, value) for value, key in sorted(holders.items(), key=lambda item: item[1] != baseKey)),
     )
 
 
@@ -468,7 +462,10 @@ def planMerge(library: Library, cluster: Cluster) -> MergePlan:
         if union and union != base.get(field):
             gained[field] = union
 
-    names = {name for entry in entries for name in entry.fields if name not in _LABEL_FIELDS}
+    names = {name
+             for entry in entries
+             for name in entry.fields
+             if name not in _LABEL_FIELDS}
     for name in sorted(names):
         holders = _fieldHolders(entries, name)
         if len(holders) > 1:
@@ -502,7 +499,10 @@ def applyMerge(library: Library, plan: MergePlan, choices: dict[str, str]) -> No
             entries. Nothing is changed when this happens.
     """
     entries = _entriesFor(library, (plan.baseKey, *plan.absorbed))
-    resolved = {conflict.field: choices[conflict.field] for conflict in plan.conflicts}
+    resolved = {
+        conflict.field: choices[conflict.field]
+        for conflict in plan.conflicts
+    }
 
     base = entries[0]
     for name, value in plan.gained.items():
@@ -513,5 +513,6 @@ def applyMerge(library: Library, plan: MergePlan, choices: dict[str, str]) -> No
         else:
             base.set(name, value)
 
-    absorbed = {id(entry) for entry in entries[1:]}
+    absorbed = {id(entry)
+                for entry in entries[1:]}
     library.entries = [entry for entry in library.entries if id(entry) not in absorbed]
