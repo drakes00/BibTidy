@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from bibtidy import parseString
+from pathlib import Path
+
+from bibtidy import parseString, unsupportedBlocks
 
 
 def test_basic_entry() -> None:
@@ -223,3 +225,43 @@ def test_fixtures_parse(fixture_bib) -> None:
 
     lib = parseFile(fixture_bib)
     assert len(lib) >= 1
+
+
+class TestUnsupportedBlocks:
+
+    def test_a_plain_library_loses_nothing(self) -> None:
+        assert unsupportedBlocks("@article{k, title = {A Paper}}") == ()
+
+    def test_skipped_block_types_are_named(self) -> None:
+        text = "@string{ p = {Press} }\n@article{k, title = {A Paper}}\n@comment{ ignored }"
+        assert unsupportedBlocks(text) == ("@string", "@comment")
+
+    def test_a_preamble_is_named(self) -> None:
+        assert unsupportedBlocks("@preamble{ {\\newcommand{\\x}{y}} }") == ("@preamble",)
+
+    def test_text_before_the_first_entry_is_reported(self) -> None:
+        assert unsupportedBlocks("stray words\n@article{k, title = {A Paper}}") == ("text before the first entry",)
+
+    def test_a_leading_comment_line_is_not_reported(self) -> None:
+        # `%` comments are not content the writer is expected to keep.
+        assert unsupportedBlocks("% a note\n@article{k, title = {A Paper}}") == ()
+
+    def test_a_repeated_block_type_is_named_once(self) -> None:
+        assert unsupportedBlocks("@string{a = {1}}\n@string{b = {2}}") == ("@string",)
+
+    def test_an_at_sign_inside_a_value_is_not_a_block(self) -> None:
+        assert unsupportedBlocks("@article{k, note = {mail@example.com and @string{x}}}") == ()
+
+    def test_a_stray_at_sign_is_skipped(self) -> None:
+        assert unsupportedBlocks("@ not a block\n@article{k, title = {A Paper}}") == ()
+
+    def test_the_edge_case_fixture_reports_all_three(self, fixtures_dir: Path) -> None:
+        text = (fixtures_dir / "edgecases.bib").read_text(encoding="utf-8")
+        assert unsupportedBlocks(text) == ("text before the first entry", "@string", "@comment")
+
+    def test_what_it_reports_is_what_a_round_trip_drops(self, fixture_bib: Path) -> None:
+        text = fixture_bib.read_text(encoding="utf-8")
+        if unsupportedBlocks(text):
+            return
+        # Nothing flagged, so every '@' block in the file must have survived.
+        assert text.count("@") == len(parseString(text))

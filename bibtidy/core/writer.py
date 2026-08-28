@@ -14,14 +14,18 @@ The output is a fixed point of the parser: ``write(parse(write(x)))`` equals
 
 from __future__ import annotations
 
+import os
+import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
 from .model import Entry, Library
 
-# Common fields in a deliberate reading order; everything else follows,
-# alphabetically. Names are lower-case to match the model's normalisation.
-_FIELD_PRIORITY: tuple[str, ...] = (
+#: Common fields in a deliberate reading order; everything else follows,
+#: alphabetically. Names are lower-case to match the model's normalisation.
+#: Public because it is the project's only list of well-known field names, so
+#: a front end offering an "add field" choice has somewhere to read them from.
+FIELD_PRIORITY: tuple[str, ...] = (
     "author",
     "editor",
     "title",
@@ -54,7 +58,7 @@ _FIELD_PRIORITY: tuple[str, ...] = (
 
 _PRIORITY_INDEX: dict[str, int] = {
     name: i
-    for i, name in enumerate(_FIELD_PRIORITY)
+    for i, name in enumerate(FIELD_PRIORITY)
 }
 
 INDENT = "  "
@@ -62,7 +66,7 @@ INDENT = "  "
 
 def _fieldSortKey(name: str) -> tuple[int, str]:
     """Priority-listed fields first (in list order), then the rest alphabetically."""
-    return (_PRIORITY_INDEX.get(name, len(_FIELD_PRIORITY)), name)
+    return (_PRIORITY_INDEX.get(name, len(FIELD_PRIORITY)), name)
 
 
 def _formatEntry(entry: Entry) -> str:
@@ -94,5 +98,18 @@ def writeFile(library: Library, path: str | Path, order: Iterable[Entry] | None 
     """Write the library to ``path`` as canonical UTF-8 BibTeX.
 
     If ``order`` is given, entries are written in that sequence.
+
+    The write is atomic: the text goes to a temporary file in the same directory
+    and is then renamed over ``path``. A caller that saves often — the GUI writes
+    on every committed edit — would otherwise leave a truncated ``.bib`` behind if
+    it were interrupted mid-write.
     """
-    Path(path).write_text(toString(library, order), encoding="utf-8")
+    target = Path(path)
+    handle, tempName = tempfile.mkstemp(dir=target.parent, prefix=target.name, suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(toString(library, order))
+        os.replace(tempName, target)
+    except BaseException:
+        Path(tempName).unlink(missing_ok=True)
+        raise

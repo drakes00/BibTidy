@@ -12,6 +12,8 @@ palette instead of re-deriving colors.
 """
 from __future__ import annotations
 
+from typing import Any
+
 import flet as ft
 
 BG = "#1a1b26"
@@ -76,3 +78,36 @@ def theme() -> ft.Theme:
             on_error=BG,
         ),
     )
+
+
+def textField(**options: Any) -> ft.TextField:
+    """An ``ft.TextField`` in the GUI's colours; ``options`` go to the control.
+
+    Flet text fields take their colours as individual keyword arguments rather
+    than from the theme — there is no input-decoration theme to set them once —
+    so without this every box in the edit panel repeats the same four lines. Pass
+    ``border_color`` to override the default, as the panel does to flag a key.
+    """
+    colors: dict[str, Any] = {
+        "color": FG,
+        "bgcolor": BG_HIGHLIGHT,
+        "border_color": FG_GUTTER,
+        "cursor_color": BLUE,
+    }
+    return ft.TextField(**{
+        **colors,
+        **options
+    })
+
+
+def dropdown(**options: Any) -> ft.Dropdown:
+    """An ``ft.Dropdown`` in the GUI's colours. Like :func:`textField`, minus the cursor."""
+    colors: dict[str, Any] = {
+        "color": FG,
+        "bgcolor": BG_HIGHLIGHT,
+        "border_color": FG_GUTTER,
+    }
+    return ft.Dropdown(**{
+        **colors,
+        **options
+    })

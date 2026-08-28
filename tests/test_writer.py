@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from bibtidy import Entry, Library, parseString, toString
+from pathlib import Path
+
+import pytest
+
+from bibtidy import Entry, Library, parseString, toString, writeFile
 
 
 def test_field_priority_then_alphabetical() -> None:
@@ -72,3 +76,40 @@ def test_blank_line_between_entries() -> None:
 
 def test_empty_library() -> None:
     assert toString(Library()) == ""
+
+
+class TestWriteFile:
+
+    def test_it_writes_canonical_text(self, tmp_path: Path) -> None:
+        library = parseString("@article{k, title = {A Paper}, year = 2020}")
+        target = tmp_path / "out.bib"
+        writeFile(library, target)
+        assert target.read_text(encoding="utf-8") == toString(library)
+
+    def test_it_overwrites_an_existing_file(self, tmp_path: Path) -> None:
+        target = tmp_path / "out.bib"
+        target.write_text("@article{old, title = {Gone}}\n", encoding="utf-8")
+        writeFile(parseString("@article{new, title = {A Paper}}"), target)
+        assert parseString(target.read_text(encoding="utf-8")).keys() == ["new"]
+
+    def test_it_leaves_no_temporary_file_behind(self, tmp_path: Path) -> None:
+        writeFile(parseString("@article{k, title = {A Paper}}"), tmp_path / "out.bib")
+        assert [p.name for p in tmp_path.iterdir()] == ["out.bib"]
+
+    def test_a_failed_write_leaves_the_original_intact(self, tmp_path: Path) -> None:
+        # The write goes to a temporary file first, so a failure part-way through
+        # must not truncate the library the user already had on disk.
+        target = tmp_path / "out.bib"
+        writeFile(parseString("@article{k, title = {A Paper}}"), target)
+        original = target.read_text(encoding="utf-8")
+
+        class Exploding(Library):
+
+            def __iter__(self):
+                raise OSError("disk full")
+
+        with pytest.raises(OSError):
+            writeFile(Exploding(), target)
+
+        assert target.read_text(encoding="utf-8") == original
+        assert [p.name for p in tmp_path.iterdir()] == ["out.bib"]

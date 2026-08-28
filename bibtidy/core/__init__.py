@@ -17,10 +17,23 @@ from .dedup import (
     findDuplicates,
     planMerge,
 )
+from .editing import (
+    INTERNAL_FIELDS,
+    SUGGESTED_FIELDS,
+    addEntry,
+    editableFields,
+    isInternalField,
+    keyProblem,
+    removeEntry,
+    removeField,
+    setField,
+    uniqueKey,
+)
+from .entry_types import REQUIRED_FIELDS, isKnownType
 from .keygen import assignKeys, baseKey
 from .merge import MergeResult, merge
 from .model import Entry, Library
-from .parser import parseFile, parseString
+from .parser import parseFile, parseString, unsupportedBlocks
 from .render import renderText
 from .search import matches, parseQuery, search
 from .sorting import sortLibrary, sortedEntries
@@ -39,7 +52,7 @@ from .tags import (
     setTags,
 )
 from .validation import ValidationIssue, validate, validateEntry
-from .writer import toString, writeFile
+from .writer import FIELD_PRIORITY, toString, writeFile
 
 __all__ = [
     "Entry",
@@ -79,6 +92,20 @@ __all__ = [
     "Cluster",
     "FieldConflict",
     "MergePlan",
+    "INTERNAL_FIELDS",
+    "SUGGESTED_FIELDS",
+    "isInternalField",
+    "editableFields",
+    "setField",
+    "removeField",
+    "addEntry",
+    "removeEntry",
+    "uniqueKey",
+    "keyProblem",
+    "REQUIRED_FIELDS",
+    "isKnownType",
+    "FIELD_PRIORITY",
+    "unsupportedBlocks",
     "DUPLICATE",
     "VARIANT",
     "REVIEW",

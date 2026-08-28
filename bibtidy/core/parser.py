@@ -227,3 +227,51 @@ def parseFile(path: str | Path) -> Library:
     """Read a UTF-8 ``.bib`` file and parse it into a :class:`Library`."""
     text = Path(path).read_text(encoding="utf-8")
     return parseString(text)
+
+
+def unsupportedBlocks(text: str) -> tuple[str, ...]:
+    """Name the parts of ``text`` that :func:`parseString` discards.
+
+    The parser keeps only ``@type{key, ...}`` entries: ``@string``, ``@preamble``
+    and ``@comment`` blocks are skipped (see ``_SKIPPED_BLOCKS``), and anything
+    sitting before the first entry is never read at all. None of it survives a
+    parse/write cycle, so a front end that saves on the user's behalf needs to be
+    able to say what a save would drop.
+
+    Returns human-readable labels in the order they first appear, e.g.
+    ``("text before the first entry", "@string", "@comment")``, or an empty tuple
+    when the whole file round-trips.
+    """
+    scanner = _Scanner(text)
+    found: list[str] = []
+
+    firstEntry = scanner.findNextEntry()
+    leading = text if firstEntry == -1 else text[:firstEntry]
+    if _COMMENT_RUN.sub("", leading).strip():
+        found.append("text before the first entry")
+
+    scanner.i = 0
+    while True:
+        atPos = scanner.findNextEntry()
+        if atPos == -1:
+            break
+        scanner.i = atPos + 1
+
+        start = scanner.i
+        while scanner.i < scanner.n and text[scanner.i].isalpha():
+            scanner.i += 1
+        blockType = text[start:scanner.i].lower()
+
+        scanner.skipWhitespace()
+        if scanner.i >= scanner.n or text[scanner.i] != "{":
+            continue  # a stray '@' — resume scanning
+        scanner.i += 1
+
+        # Consume the body whatever the type, so that an '@' inside a field value
+        # cannot be mistaken for the start of another block.
+        scanner.readDelimited("}")
+        label = f"@{blockType}"
+        if blockType in _SKIPPED_BLOCKS and label not in found:
+            found.append(label)
+
+    return tuple(found)
