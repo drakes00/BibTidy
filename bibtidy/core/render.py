@@ -1,7 +1,9 @@
 """Renders a raw BibTeX field value for display.
 
 LaTeX accent macros (``{\\'e}``, ``\\c{c}``, ...) become the real Unicode
-character, and case-protection braces are dropped.
+character, escaped special characters (``\\&``, ``\\%``, ``\\$``, ``\\#``,
+``\\_``) lose their backslash, case-protection braces are dropped, and runs of
+whitespace (such as the line breaks inside a multi-line value) become one space.
 
 This is a separate, explicit, opt-in step — not part of parsing or writing.
 Core still keeps ``Entry.fields`` and everything the writer produces exactly
@@ -63,7 +65,11 @@ _SYMBOL_PATTERN = re.compile(
     r"(?:" + "|".join(re.escape(name) for name in sorted(_SYMBOLS, key=len, reverse=True)) + r")(?![a-zA-Z]) ?"
 )
 
+#: Characters LaTeX reserves, written with a backslash to print them as text.
+_ESCAPED_SPECIAL = re.compile(r"\\([&%$#_])")
+
 _BRACES = re.compile(r"[{}]")
+_WHITESPACE = re.compile(r"\s+")
 
 
 def _accent(match: re.Match[str]) -> str:
@@ -77,9 +83,14 @@ def renderText(value: str) -> str:
     """Render a raw BibTeX field value for display.
 
     Converts LaTeX accent macros and the common no-argument symbol macros to
-    their Unicode character, then drops any remaining case-protection braces.
-    Values that are already plain Unicode text pass through unchanged.
+    their Unicode character, removes the backslash from escaped special
+    characters (``\\&`` becomes ``&``), drops any remaining case-protection
+    braces, and collapses each run of whitespace to one space, with none at
+    either end. Values that are already plain, single-line Unicode text pass
+    through unchanged.
     """
     text = _ACCENT_PATTERN.sub(_accent, value)
     text = _SYMBOL_PATTERN.sub(lambda match: _SYMBOLS[match.group(0).rstrip()], text)
-    return _BRACES.sub("", text)
+    text = _ESCAPED_SPECIAL.sub(r"\1", text)
+    text = _BRACES.sub("", text)
+    return _WHITESPACE.sub(" ", text).strip()

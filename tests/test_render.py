@@ -69,3 +69,24 @@ class TestBraces:
 
     def test_plain_text_unaffected(self) -> None:
         assert renderText("Deep Learning") == "Deep Learning"
+
+
+class TestEscapedSpecials:
+
+    def test_ampersand(self) -> None:
+        assert renderText(r"Foo \& Bar") == "Foo & Bar"
+
+    def test_braced_ampersand(self) -> None:
+        assert renderText(r"Foo {\&} Bar") == "Foo & Bar"
+
+    def test_other_specials(self) -> None:
+        assert renderText(r"50\% of \$10, item \#3, foo\_bar") == "50% of $10, item #3, foo_bar"
+
+
+class TestWhitespace:
+
+    def test_multiline_value_joined(self) -> None:
+        assert renderText("Example Title Spanning\n               Two Lines") == "Example Title Spanning Two Lines"
+
+    def test_ends_stripped(self) -> None:
+        assert renderText("  Example Title  ") == "Example Title"
